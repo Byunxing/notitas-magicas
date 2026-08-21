@@ -1,0 +1,2475 @@
+<title>Notitas Mágicas</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:ital,wght@0,400;0,600;0,700;1,600&display=swap" rel="stylesheet">
+
+<style>
+  /* ---------- Ambient background ---------- */
+  .ambient-bg { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; }
+  .ambient-blob { position: absolute; border-radius: 50%; filter: blur(70px); opacity: 0.32; }
+  .ambient-blob--1 { width: 440px; height: 440px; top: -140px; left: -120px; background: var(--accent); animation: driftA 26s ease-in-out infinite alternate; }
+  .ambient-blob--2 { width: 380px; height: 380px; bottom: -150px; right: -110px; background: var(--magic); animation: driftB 32s ease-in-out infinite alternate; }
+  .ambient-blob--3 { width: 300px; height: 300px; top: 45%; left: 58%; background: var(--note-mint); animation: driftA 24s ease-in-out infinite alternate-reverse; }
+  @keyframes driftA { from { transform: translate(0, 0) scale(1); } to { transform: translate(40px, 30px) scale(1.08); } }
+  @keyframes driftB { from { transform: translate(0, 0) scale(1); } to { transform: translate(-30px, -40px) scale(1.05); } }
+  .ambient-cloud { position: absolute; display: block; animation-name: cloudDrift; animation-timing-function: linear; animation-iteration-count: infinite; }
+  @keyframes cloudDrift { from { transform: translateX(0); } to { transform: translateX(140vw); } }
+  .ambient-sparkle { position: absolute; font-size: 1.1rem; opacity: 0; animation: twinkle 3.6s ease-in-out infinite; }
+  @keyframes twinkle { 0%, 100% { opacity: 0; transform: scale(0.7); } 50% { opacity: 0.9; transform: scale(1); } }
+
+  /* ---------- Tokens ---------- */
+  :root {
+    --board: #FFF6EC;
+    --surface: #FFFDF9;
+    --surface-raised: #FFFFFF;
+    --ink: #3A2350;
+    --ink-soft: #7A6690;
+    --line: rgba(58, 35, 80, 0.14);
+    --accent: #FF6FA0;
+    --accent-strong: #E8538A;
+    --accent-ink: #FFFFFF;
+    --magic: #9B7EDE;
+    --magic-strong: #8560CC;
+    --magic-ink: #FFFFFF;
+    --shadow-color: 300 30% 18%;
+
+    --note-yellow: #FFE79A; --note-yellow-ink: #6B4E12;
+    --note-mint:   #A9E8CB; --note-mint-ink:   #1B5C40;
+    --note-sky:    #AEDBFF; --note-sky-ink:    #1B4A73;
+    --note-pink:   #FFC3DA; --note-pink-ink:   #7A2049;
+    --note-lilac:  #DCC8FF; --note-lilac-ink:  #4A2C82;
+    --note-peach:  #FFD1B0; --note-peach-ink:  #7A3E10;
+
+    --radius-lg: 22px;
+    --radius-md: 16px;
+    --radius-sm: 10px;
+    --radius-pill: 999px;
+    --font-display: 'Baloo 2', 'Segoe UI Rounded', ui-rounded, sans-serif;
+    --font-body: 'Nunito', -apple-system, 'Segoe UI', sans-serif;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --board: #211830;
+      --surface: #2C2140;
+      --surface-raised: #33264A;
+      --ink: #F4ECFF;
+      --ink-soft: #C6B4E6;
+      --line: rgba(244, 236, 255, 0.16);
+      --accent: #FF8FB8;
+      --accent-strong: #FFA8C8;
+      --accent-ink: #2C0F1F;
+      --magic: #C3AAFF;
+      --magic-strong: #D6C4FF;
+      --magic-ink: #241247;
+      --shadow-color: 260 60% 4%;
+
+      --note-yellow: #5B4A18; --note-yellow-ink: #FFE79A;
+      --note-mint:   #1E4A38; --note-mint-ink:   #A9E8CB;
+      --note-sky:    #1E3A5C; --note-sky-ink:    #AEDBFF;
+      --note-pink:   #5C2740; --note-pink-ink:   #FFC3DA;
+      --note-lilac:  #3B2A63; --note-lilac-ink:  #DCC8FF;
+      --note-peach:  #5C3616; --note-peach-ink:  #FFD1B0;
+    }
+  }
+
+  :root[data-theme="dark"] {
+    --board: #211830;
+    --surface: #2C2140;
+    --surface-raised: #33264A;
+    --ink: #F4ECFF;
+    --ink-soft: #C6B4E6;
+    --line: rgba(244, 236, 255, 0.16);
+    --accent: #FF8FB8;
+    --accent-strong: #FFA8C8;
+    --accent-ink: #2C0F1F;
+    --magic: #C3AAFF;
+    --magic-strong: #D6C4FF;
+    --magic-ink: #241247;
+    --shadow-color: 260 60% 4%;
+
+    --note-yellow: #5B4A18; --note-yellow-ink: #FFE79A;
+    --note-mint:   #1E4A38; --note-mint-ink:   #A9E8CB;
+    --note-sky:    #1E3A5C; --note-sky-ink:    #AEDBFF;
+    --note-pink:   #5C2740; --note-pink-ink:   #FFC3DA;
+    --note-lilac:  #3B2A63; --note-lilac-ink:  #DCC8FF;
+    --note-peach:  #5C3616; --note-peach-ink:  #FFD1B0;
+  }
+
+  /* ---------- Reset & base ---------- */
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--board);
+    background-image: radial-gradient(var(--line) 1.2px, transparent 1.2px);
+    background-size: 24px 24px;
+    color: var(--ink);
+    font-family: var(--font-body);
+    line-height: 1.5;
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+  }
+  h1, h2 { font-family: var(--font-display); text-wrap: balance; margin: 0; }
+  p { margin: 0; }
+  button { font-family: inherit; }
+  textarea, input { font-family: inherit; }
+  :focus-visible { outline: 3px solid var(--magic); outline-offset: 2px; border-radius: 6px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.001ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.001ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+
+  .app {
+    position: relative;
+    z-index: 1;
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 28px 20px 120px;
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+  }
+
+  /* ---------- View toggle ---------- */
+  .view-toggle {
+    display: flex;
+    gap: 6px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-pill);
+    padding: 5px;
+    align-self: center;
+  }
+  .view-toggle__btn {
+    border: none;
+    background: none;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 0.92rem;
+    padding: 8px 20px;
+    border-radius: var(--radius-pill);
+    cursor: pointer;
+    color: var(--ink-soft);
+  }
+  .view-toggle__btn.is-active { background: var(--accent); color: var(--accent-ink); }
+
+  /* ---------- Header ---------- */
+  .header {
+    position: relative;
+    text-align: center;
+    background: var(--surface-raised);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    padding: 30px 24px 24px;
+    box-shadow: 0 14px 30px -18px hsl(var(--shadow-color) / 0.5);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    overflow: hidden;
+  }
+  .tape {
+    position: absolute;
+    width: 92px;
+    height: 30px;
+    top: -8px;
+    background: repeating-linear-gradient(45deg, var(--accent), var(--accent) 8px, color-mix(in srgb, var(--accent) 70%, white) 8px, color-mix(in srgb, var(--accent) 70%, white) 16px);
+    opacity: 0.55;
+    border-radius: 3px;
+  }
+  .tape--left { left: 18px; transform: rotate(-8deg); }
+  .tape--right { right: 18px; transform: rotate(7deg); }
+  .header__title {
+    font-size: clamp(1.7rem, 1.35rem + 1.4vw, 2.4rem);
+    font-weight: 800;
+    color: var(--ink);
+  }
+  .header__subtitle {
+    color: var(--ink-soft);
+    font-size: 1.02rem;
+    max-width: 46ch;
+    margin: 0 auto;
+  }
+  .stats-pill {
+    margin-top: 6px;
+    align-self: center;
+    background: color-mix(in srgb, var(--accent) 14%, transparent);
+    border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
+    color: var(--ink);
+    border-radius: var(--radius-pill);
+    padding: 8px 18px;
+    font-size: 0.92rem;
+    font-weight: 600;
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .stats-pill__dot { opacity: 0.5; }
+
+  /* ---------- Sticker tray ---------- */
+  .sticker-tray {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    padding: 18px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .sticker-tray__title {
+    font-size: 1.1rem;
+    font-weight: 700;
+  }
+  .sticker-packs {
+    display: flex;
+    gap: 14px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+  }
+  .sticker-pack {
+    flex: 0 0 auto;
+    background: var(--surface-raised);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    padding: 10px 12px;
+    min-width: 168px;
+  }
+  .sticker-pack--locked { opacity: 0.75; }
+  .sticker-pack__label {
+    display: block;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--ink-soft);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin-bottom: 6px;
+  }
+  .sticker-pack__row { display: flex; gap: 6px; flex-wrap: wrap; }
+  .sticker-chip {
+    width: 38px;
+    height: 38px;
+    font-size: 1.25rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: color-mix(in srgb, var(--magic) 12%, var(--surface));
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition: transform 0.12s ease, box-shadow 0.12s ease;
+  }
+  .sticker-chip:hover { transform: translateY(-2px); }
+  .sticker-chip.is-armed {
+    background: color-mix(in srgb, var(--magic) 35%, var(--surface));
+    box-shadow: 0 0 0 2px var(--magic);
+    transform: translateY(-2px) scale(1.05);
+  }
+  .sticker-chip--locked {
+    filter: grayscale(1);
+    opacity: 0.45;
+    cursor: default;
+    background: var(--surface);
+    border-style: dashed;
+  }
+  .arm-hint {
+    position: fixed;
+    left: 50%;
+    bottom: 18px;
+    transform: translateX(-50%);
+    background: var(--magic);
+    color: var(--magic-ink);
+    font-weight: 700;
+    font-size: 0.88rem;
+    padding: 10px 18px;
+    border-radius: var(--radius-pill);
+    box-shadow: 0 12px 24px -12px hsl(var(--shadow-color) / 0.6);
+    z-index: 40;
+    text-align: center;
+    max-width: 90vw;
+  }
+
+  /* ---------- Toolbar ---------- */
+  .toolbar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .toolbar__spacer { flex: 1; }
+  .btn {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1rem;
+    border-radius: var(--radius-pill);
+    padding: 12px 22px;
+    border: none;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    text-decoration: none;
+    transition: transform 0.12s ease, box-shadow 0.12s ease;
+  }
+  .btn:hover { transform: translateY(-2px); }
+  .btn:active { transform: translateY(0); }
+  .btn--primary {
+    background: var(--accent);
+    color: var(--accent-ink);
+    box-shadow: 0 10px 20px -10px color-mix(in srgb, var(--accent) 70%, transparent);
+  }
+  .btn--ghost {
+    background: var(--surface-raised);
+    color: var(--ink);
+    border: 1.5px solid var(--line);
+  }
+  .btn--small { padding: 9px 16px; font-size: 0.88rem; }
+  .file-btn { cursor: pointer; }
+
+  /* ---------- Board ---------- */
+  .board {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 26px 20px;
+    padding-top: 6px;
+  }
+  .board[hidden] { display: none; }
+
+  .note {
+    transform: rotate(var(--r));
+    transition: transform 0.15s ease;
+  }
+  .note:hover, .note:focus-within { transform: rotate(0deg) translateY(-3px); }
+
+  .note--yellow { --note-bg: var(--note-yellow); --note-ink: var(--note-yellow-ink); }
+  .note--mint   { --note-bg: var(--note-mint);   --note-ink: var(--note-mint-ink); }
+  .note--sky    { --note-bg: var(--note-sky);    --note-ink: var(--note-sky-ink); }
+  .note--pink   { --note-bg: var(--note-pink);   --note-ink: var(--note-pink-ink); }
+  .note--lilac  { --note-bg: var(--note-lilac);  --note-ink: var(--note-lilac-ink); }
+  .note--peach  { --note-bg: var(--note-peach);  --note-ink: var(--note-peach-ink); }
+
+  .note__surface {
+    position: relative;
+    background: var(--note-bg);
+    color: var(--note-ink);
+    border-radius: var(--radius-md);
+    padding: 16px 16px 20px;
+    min-height: 190px;
+    box-shadow: 0 14px 26px -14px hsl(var(--shadow-color) / 0.55), 0 2px 6px hsl(var(--shadow-color) / 0.25);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .note__toolbar {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    display: flex;
+    gap: 4px;
+    z-index: 3;
+  }
+  .chip-btn {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    border: none;
+    background: rgba(255, 255, 255, 0.55);
+    color: var(--note-ink);
+    cursor: pointer;
+    font-size: 0.95rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.12s ease;
+  }
+  .chip-btn:hover { transform: scale(1.1); }
+  .chip-btn--magic { background: color-mix(in srgb, var(--magic) 55%, white); color: var(--magic-ink); }
+  .chip-btn--decor { background: color-mix(in srgb, var(--note-pink) 55%, white); color: var(--note-pink-ink); }
+  .chip-btn--download { background: color-mix(in srgb, var(--note-sky) 55%, white); color: var(--note-sky-ink); }
+
+  .note__title {
+    background: transparent;
+    border: none;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.15rem;
+    color: var(--note-ink);
+    padding: 2px 34px 2px 2px;
+    width: 100%;
+  }
+  .note__title::placeholder { color: color-mix(in srgb, var(--note-ink) 55%, transparent); }
+
+  .note__content {
+    background: transparent;
+    border: none;
+    resize: none;
+    overflow: hidden;
+    font-family: var(--font-body);
+    font-size: 0.98rem;
+    color: var(--note-ink);
+    padding: 2px;
+    width: 100%;
+    min-height: 70px;
+  }
+  .note__content::placeholder { color: color-mix(in srgb, var(--note-ink) 55%, transparent); }
+
+  .note__stickers { position: absolute; inset: 0; pointer-events: none; }
+  .placed-sticker {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    font-size: 1.5rem;
+    background: none;
+    border: none;
+    cursor: pointer;
+    pointer-events: auto;
+    filter: drop-shadow(0 3px 4px hsl(var(--shadow-color) / 0.35));
+    transition: transform 0.12s ease;
+  }
+  .placed-sticker:hover { transform: translate(-50%, -50%) scale(1.15) rotate(-6deg); }
+
+  .color-popover {
+    position: absolute;
+    top: 46px;
+    right: 10px;
+    background: var(--surface-raised);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    padding: 8px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    box-shadow: 0 12px 24px -12px hsl(var(--shadow-color) / 0.5);
+    z-index: 5;
+  }
+  .color-popover[hidden] { display: none; }
+  .color-dot {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: 2px solid var(--line);
+    cursor: pointer;
+  }
+  .color-dot--yellow { background: var(--note-yellow); }
+  .color-dot--mint { background: var(--note-mint); }
+  .color-dot--sky { background: var(--note-sky); }
+  .color-dot--pink { background: var(--note-pink); }
+  .color-dot--lilac { background: var(--note-lilac); }
+  .color-dot--peach { background: var(--note-peach); }
+
+  .ai-popover {
+    position: absolute;
+    top: 46px;
+    right: 10px;
+    background: var(--surface-raised);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    padding: 6px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 168px;
+    box-shadow: 0 12px 24px -12px hsl(var(--shadow-color) / 0.5);
+    z-index: 5;
+  }
+  .ai-popover[hidden] { display: none; }
+  .ai-popover__item {
+    background: none;
+    border: none;
+    color: var(--ink);
+    text-align: left;
+    padding: 8px 10px;
+    border-radius: var(--radius-sm);
+    font-size: 0.86rem;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: var(--font-body);
+  }
+  .ai-popover__item:hover { background: color-mix(in srgb, var(--magic) 14%, transparent); }
+
+  /* ---------- Empty state ---------- */
+  .empty-state {
+    grid-column: 1 / -1;
+    text-align: center;
+    background: var(--surface);
+    border: 2px dashed var(--line);
+    border-radius: var(--radius-lg);
+    padding: 48px 24px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+  }
+  .empty-state__stickers { font-size: 2rem; }
+  .empty-state h2 { font-size: 1.3rem; }
+  .empty-state p { color: var(--ink-soft); max-width: 42ch; }
+
+  /* ---------- Modal ---------- */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: hsl(var(--shadow-color) / 0.55);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    z-index: 100;
+  }
+  .modal-backdrop[hidden] { display: none; }
+  .modal {
+    position: relative;
+    background: var(--surface-raised);
+    border-radius: var(--radius-lg);
+    padding: 26px;
+    max-width: 520px;
+    width: 100%;
+    max-height: 88vh;
+    overflow-y: auto;
+    box-shadow: 0 30px 60px -20px hsl(var(--shadow-color) / 0.6);
+  }
+  .modal h2 { font-size: 1.3rem; margin-bottom: 10px; }
+  .modal__intro { color: var(--ink-soft); font-size: 0.94rem; margin-bottom: 16px; }
+  .modal__close {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: none;
+    background: color-mix(in srgb, var(--ink) 8%, transparent);
+    color: var(--ink);
+    cursor: pointer;
+    font-size: 1rem;
+  }
+  .modal__steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 18px; }
+  .modal__step-label { display: block; font-weight: 700; margin-bottom: 6px; }
+  .modal__textarea {
+    width: 100%;
+    border-radius: var(--radius-sm);
+    border: 1.5px solid var(--line);
+    background: var(--board);
+    color: var(--ink);
+    padding: 10px 12px;
+    font-size: 0.92rem;
+    resize: vertical;
+  }
+  .modal__row { display: flex; align-items: center; gap: 10px; margin-top: 8px; flex-wrap: wrap; }
+  .modal__feedback { font-size: 0.85rem; color: var(--magic-strong); font-weight: 700; }
+  .modal--wide { max-width: 760px; }
+  .modal__auto-status {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 14px;
+    border-radius: var(--radius-sm);
+    background: color-mix(in srgb, var(--magic) 25%, var(--surface));
+    color: var(--magic-ink);
+    font-weight: 700;
+    font-size: 0.92rem;
+    margin-bottom: 14px;
+  }
+  .modal__auto-status[hidden] { display: none; }
+  .modal__auto-status.is-error { background: color-mix(in srgb, var(--note-peach) 45%, var(--surface)); color: var(--note-peach-ink); }
+  .modal__auto-status.is-loading::before {
+    content: '';
+    width: 14px;
+    height: 14px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    border: 2px solid currentColor;
+    border-top-color: transparent;
+    animation: aiSpin 0.8s linear infinite;
+  }
+  @keyframes aiSpin { to { transform: rotate(360deg); } }
+
+  /* ---------- Concept map ---------- */
+  .map-canvas-wrap { overflow-x: auto; margin: 6px 0 4px; }
+  .map-svg { width: 100%; min-width: 560px; height: auto; display: block; }
+  .map-node {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    border-radius: var(--radius-md);
+    font-weight: 700;
+    font-family: var(--font-body);
+    font-size: 0.85rem;
+    padding: 6px 10px;
+    box-shadow: 0 6px 14px -8px hsl(var(--shadow-color) / 0.4);
+    line-height: 1.2;
+  }
+  .map-node--central {
+    font-family: var(--font-display);
+    font-size: 1.05rem;
+    background: var(--magic);
+    color: var(--magic-ink);
+    border-radius: var(--radius-pill);
+  }
+  .map-node--branch { font-weight: 800; font-size: 0.92rem; }
+  .map-node--child {
+    background: var(--surface-raised);
+    color: var(--ink);
+    font-weight: 600;
+    font-size: 0.8rem;
+    border: 2px solid transparent;
+  }
+  .map-node--branch.c0 { background: var(--note-yellow); color: var(--note-yellow-ink); }
+  .map-node--branch.c1 { background: var(--note-mint); color: var(--note-mint-ink); }
+  .map-node--branch.c2 { background: var(--note-sky); color: var(--note-sky-ink); }
+  .map-node--branch.c3 { background: var(--note-pink); color: var(--note-pink-ink); }
+  .map-node--branch.c4 { background: var(--note-lilac); color: var(--note-lilac-ink); }
+  .map-node--branch.c5 { background: var(--note-peach); color: var(--note-peach-ink); }
+  .map-node--child.c0 { border-color: var(--note-yellow); }
+  .map-node--child.c1 { border-color: var(--note-mint); }
+  .map-node--child.c2 { border-color: var(--note-sky); }
+  .map-node--child.c3 { border-color: var(--note-pink); }
+  .map-node--child.c4 { border-color: var(--note-lilac); }
+  .map-node--child.c5 { border-color: var(--note-peach); }
+  .map-line { stroke-width: 3; stroke-linecap: round; opacity: 0.85; }
+  .map-line--child { stroke-width: 2; opacity: 0.55; }
+  .map-line.c0 { stroke: var(--note-yellow); }
+  .map-line.c1 { stroke: var(--note-mint); }
+  .map-line.c2 { stroke: var(--note-sky); }
+  .map-line.c3 { stroke: var(--note-pink); }
+  .map-line.c4 { stroke: var(--note-lilac); }
+  .map-line.c5 { stroke: var(--note-peach); }
+
+  /* ---------- Templates ---------- */
+  .template-list { display: flex; flex-direction: column; gap: 10px; }
+  .template-card {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    text-align: left;
+    width: 100%;
+    background: var(--surface);
+    border: 2px solid var(--line);
+    border-left-width: 6px;
+    border-radius: var(--radius-md);
+    padding: 12px 14px;
+    cursor: pointer;
+    font-family: var(--font-body);
+    transition: transform 0.1s ease;
+  }
+  .template-card:hover { transform: translateX(3px); }
+  .template-card__icon { font-size: 1.6rem; flex: 0 0 auto; }
+  .template-card__body { display: flex; flex-direction: column; gap: 2px; }
+  .template-card__name { font-weight: 800; font-family: var(--font-display); color: var(--ink); font-size: 1rem; }
+  .template-card__desc { font-size: 0.82rem; color: var(--ink-soft); }
+  .template-card.c-sky { border-left-color: var(--note-sky); }
+  .template-card.c-mint { border-left-color: var(--note-mint); }
+  .template-card.c-lilac { border-left-color: var(--note-lilac); }
+
+  /* ---------- Quiz ---------- */
+  .quiz-progress {
+    color: var(--ink-soft);
+    font-weight: 700;
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin-bottom: 10px;
+  }
+  .quiz-question { font-size: 1.12rem; font-weight: 700; margin-bottom: 14px; text-wrap: balance; }
+  .quiz-options { display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px; }
+  .quiz-option {
+    text-align: left;
+    padding: 12px 16px;
+    border-radius: var(--radius-md);
+    border: 2px solid var(--line);
+    background: var(--surface);
+    color: var(--ink);
+    cursor: pointer;
+    font-weight: 600;
+    font-family: var(--font-body);
+    font-size: 0.96rem;
+    transition: transform 0.1s ease;
+  }
+  .quiz-option:hover:not(:disabled) { transform: translateX(3px); }
+  .quiz-option:disabled { cursor: default; }
+  .quiz-option.is-correct { background: color-mix(in srgb, var(--note-mint) 65%, var(--surface)); border-color: var(--note-mint-ink); }
+  .quiz-option.is-wrong { background: color-mix(in srgb, var(--note-pink) 65%, var(--surface)); border-color: var(--note-pink-ink); }
+  .quiz-explanation {
+    background: var(--board);
+    border-radius: var(--radius-sm);
+    padding: 12px 14px;
+    font-size: 0.9rem;
+    color: var(--ink-soft);
+    margin-bottom: 14px;
+  }
+  .quiz-result { text-align: center; display: flex; flex-direction: column; gap: 10px; align-items: center; padding: 10px 0; }
+  .quiz-result__score { font-family: var(--font-display); font-size: 2.2rem; font-weight: 800; }
+  .quiz-result__msg { font-size: 1.05rem; }
+
+  /* ---------- Toast ---------- */
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: 22px;
+    transform: translateX(-50%) translateY(12px);
+    background: var(--ink);
+    color: var(--board);
+    padding: 12px 18px;
+    border-radius: var(--radius-pill);
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    font-size: 0.92rem;
+    font-weight: 600;
+    opacity: 0;
+    transition: opacity 0.18s ease, transform 0.18s ease;
+    z-index: 90;
+    max-width: 90vw;
+  }
+  .toast.is-visible { opacity: 1; transform: translateX(-50%) translateY(0); }
+  .toast[hidden] { display: none; }
+  .toast__action {
+    background: none;
+    border: none;
+    color: var(--accent);
+    font-weight: 800;
+    cursor: pointer;
+    font-family: var(--font-body);
+  }
+
+  /* ---------- Notebook (day view) ---------- */
+  .notebook { display: flex; flex-direction: column; gap: 30px; padding-top: 6px; }
+  .notebook[hidden] { display: none; }
+  .day-group__label {
+    font-family: var(--font-display);
+    font-size: 1rem;
+    font-weight: 800;
+    color: var(--ink-soft);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 12px;
+    padding-bottom: 8px;
+    border-bottom: 2px dashed var(--line);
+    text-transform: capitalize;
+  }
+  .day-group__entries { display: flex; flex-direction: column; gap: 14px; }
+
+  .note.entry { transform: none; }
+  .note.entry:hover, .note.entry:focus-within { transform: none; }
+  .entry__surface {
+    background: var(--surface-raised);
+    min-height: 0;
+    border-left: 6px solid var(--note-bg);
+    box-shadow: 0 4px 10px -6px hsl(var(--shadow-color) / 0.25);
+  }
+  .entry .note__title, .entry .note__content { color: var(--ink); }
+  .entry .note__title::placeholder, .entry .note__content::placeholder { color: var(--ink-soft); }
+  .entry__toolbar { opacity: 0.4; transition: opacity 0.15s ease; }
+  .entry__surface:hover .entry__toolbar, .entry__surface:focus-within .entry__toolbar { opacity: 1; }
+  .entry__toolbar .chip-btn { background: color-mix(in srgb, var(--note-bg) 45%, var(--surface)); color: var(--ink); }
+  .entry__toolbar .chip-btn--magic { background: color-mix(in srgb, var(--magic) 45%, white); color: var(--magic-ink); }
+  .entry__toolbar .chip-btn--decor { background: color-mix(in srgb, var(--note-pink) 45%, white); color: var(--note-pink-ink); }
+  .entry__toolbar .chip-btn--download { background: color-mix(in srgb, var(--note-sky) 45%, white); color: var(--note-sky-ink); }
+
+  /* ---------- Mascot ---------- */
+  .mascot-wrap {
+    position: fixed;
+    right: 18px;
+    bottom: 18px;
+    z-index: 50;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 6px;
+    pointer-events: none;
+  }
+  .mascot {
+    width: 108px;
+    height: auto;
+    cursor: pointer;
+    pointer-events: auto;
+    transform-origin: 50% 90%;
+    animation: mascotBob 3.6s ease-in-out infinite;
+  }
+  .mascot:focus-visible { outline: 3px solid var(--magic); outline-offset: 4px; border-radius: 50%; }
+  .mascot-body ellipse, .mascot-body circle { fill: var(--surface-raised); stroke: var(--line); stroke-width: 2; }
+  .mascot-bow path, .mascot-bow circle { fill: var(--accent); }
+  .mascot-eye { fill: var(--ink); }
+  .mascot-mouth { fill: none; stroke: var(--ink); stroke-width: 3; stroke-linecap: round; }
+  .mascot-blush { fill: var(--accent); opacity: 0.45; }
+  .mascot-face-sparkle { display: none; }
+  .mascot-sparkle-eye { font-size: 15px; fill: var(--magic-strong); text-anchor: middle; }
+  .mascot.is-sparkly .mascot-face-normal { display: none; }
+  .mascot.is-sparkly .mascot-face-sparkle { display: block; }
+  .mascot.is-bouncing { animation: mascotBounce 0.6s ease; }
+  @keyframes mascotBob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+  @keyframes mascotBounce {
+    0% { transform: translateY(0) scale(1); }
+    30% { transform: translateY(-18px) scale(1.06, 0.94); }
+    55% { transform: translateY(0) scale(0.96, 1.05); }
+    100% { transform: translateY(0) scale(1); }
+  }
+  .mascot-bubble {
+    background: var(--surface-raised);
+    border: 2px solid var(--line);
+    color: var(--ink);
+    font-weight: 700;
+    font-size: 0.85rem;
+    padding: 8px 14px;
+    border-radius: var(--radius-md);
+    max-width: 190px;
+    text-align: center;
+    box-shadow: 0 10px 20px -10px hsl(var(--shadow-color) / 0.4);
+    pointer-events: none;
+  }
+  .mascot-bubble[hidden] { display: none; }
+
+  @media (max-width: 480px) {
+    .header { padding: 26px 16px 20px; }
+    .modal { padding: 20px; }
+    .mascot { width: 78px; }
+    .mascot-wrap { right: 12px; bottom: 12px; }
+  }
+</style>
+
+<div class="ambient-bg" aria-hidden="true">
+  <div class="ambient-blob ambient-blob--1"></div>
+  <div class="ambient-blob ambient-blob--2"></div>
+  <div class="ambient-blob ambient-blob--3"></div>
+  <span class="ambient-cloud" style="top:10%; left:-15%; font-size:2.6rem; opacity:.35; animation-duration:52s;">☁️</span>
+  <span class="ambient-cloud" style="top:24%; left:-25%; font-size:1.8rem; opacity:.3; animation-duration:70s; animation-delay:-15s;">☁️</span>
+  <span class="ambient-cloud" style="top:68%; left:-20%; font-size:2.2rem; opacity:.28; animation-duration:60s; animation-delay:-30s;">☁️</span>
+  <span class="ambient-sparkle" style="top:14%; left:18%; animation-delay:0s;">✨</span>
+  <span class="ambient-sparkle" style="top:30%; left:82%; animation-delay:.8s;">✨</span>
+  <span class="ambient-sparkle" style="top:55%; left:8%; animation-delay:1.6s;">⭐</span>
+  <span class="ambient-sparkle" style="top:75%; left:70%; animation-delay:2.2s;">✨</span>
+  <span class="ambient-sparkle" style="top:88%; left:40%; animation-delay:1.1s;">⭐</span>
+</div>
+
+<div class="app">
+  <header class="header">
+    <span class="tape tape--left" aria-hidden="true"></span>
+    <span class="tape tape--right" aria-hidden="true"></span>
+    <h1 class="header__title">🎀 Notitas Mágicas</h1>
+    <p class="header__subtitle">Anota rapidito, decora bonito, y si algo quedó muy resumido, pídele una mano a la IA.</p>
+    <div class="stats-pill">
+      <span>📝 <strong id="statNotes">0</strong> notas</span>
+      <span class="stats-pill__dot">·</span>
+      <span>✨ <strong id="statAI">0</strong> ideas con IA</span>
+      <span class="stats-pill__dot">·</span>
+      <span>🧠 <strong id="statQuiz">0</strong> quizzes</span>
+      <span class="stats-pill__dot">·</span>
+      <span>🎁 <strong id="statPacks">1/4</strong> colecciones</span>
+    </div>
+  </header>
+
+  <div class="view-toggle" role="tablist" aria-label="Cambiar vista">
+    <button type="button" class="view-toggle__btn" data-view="notebook" role="tab" aria-selected="true">📓 Cuaderno</button>
+    <button type="button" class="view-toggle__btn" data-view="board" role="tab" aria-selected="false">🗂️ Tablero</button>
+  </div>
+
+  <section class="sticker-tray" aria-label="Bandeja de stickers">
+    <h2 class="sticker-tray__title">🎨 Tu colección de stickers</h2>
+    <div id="stickerPacks" class="sticker-packs"></div>
+  </section>
+
+  <div class="toolbar">
+    <button type="button" class="btn btn--primary js-add-note">➕ Nueva nota</button>
+    <button type="button" id="templatesBtn" class="btn btn--ghost">📋 Plantillas</button>
+    <div class="toolbar__spacer"></div>
+    <button type="button" id="boardMapBtn" class="btn btn--ghost">🗺️ Mapa general</button>
+    <button type="button" id="boardQuizBtn" class="btn btn--ghost">🧠 Quiz general</button>
+    <button type="button" id="exportBtn" class="btn btn--ghost">💾 Exportar copia</button>
+    <label class="btn btn--ghost file-btn">
+      📂 Importar
+      <input type="file" id="importInput" accept="application/json" hidden>
+    </label>
+    <button type="button" id="shareAppBtn" class="btn btn--ghost">💌 Compartir app</button>
+    <button type="button" id="aiKeyBtn" class="btn btn--ghost">🔑 Conectar mi IA</button>
+  </div>
+
+  <main id="board" class="board" aria-label="Tus notas" hidden></main>
+  <div id="notebook" class="notebook" aria-label="Tu cuaderno"></div>
+</div>
+
+<div id="mascotWrap" class="mascot-wrap">
+  <div id="mascotBubble" class="mascot-bubble" hidden></div>
+  <svg id="mascotSvg" class="mascot" viewBox="0 0 160 130" role="button" tabindex="0" aria-label="Nubi, tu mascota">
+    <g class="mascot-body">
+      <ellipse cx="80" cy="78" rx="58" ry="38"></ellipse>
+      <circle cx="42" cy="62" r="28"></circle>
+      <circle cx="80" cy="48" r="32"></circle>
+      <circle cx="118" cy="62" r="26"></circle>
+    </g>
+    <g class="mascot-bow" transform="translate(80,34)">
+      <path d="M-16,-9 L0,0 L-16,9 Z"></path>
+      <path d="M16,-9 L0,0 L16,9 Z"></path>
+      <circle cx="0" cy="0" r="5"></circle>
+    </g>
+    <g class="mascot-face-normal">
+      <ellipse class="mascot-eye" cx="64" cy="76" rx="5" ry="7"></ellipse>
+      <ellipse class="mascot-eye" cx="96" cy="76" rx="5" ry="7"></ellipse>
+      <path class="mascot-mouth" d="M72,90 Q80,96 88,90"></path>
+    </g>
+    <g class="mascot-face-sparkle">
+      <text x="64" y="82" class="mascot-sparkle-eye">✦</text>
+      <text x="96" y="82" class="mascot-sparkle-eye">✦</text>
+      <path class="mascot-mouth" d="M70,90 Q80,98 90,90"></path>
+    </g>
+    <ellipse class="mascot-blush" cx="48" cy="86" rx="8" ry="5"></ellipse>
+    <ellipse class="mascot-blush" cx="112" cy="86" rx="8" ry="5"></ellipse>
+  </svg>
+</div>
+
+<p id="armHint" class="arm-hint" hidden>🖐️ Toca cualquier parte de una nota para pegar tu sticker — tócalo de nuevo en la bandeja para cancelar.</p>
+
+<div id="aiModal" class="modal-backdrop" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="aiModalTitle">
+    <button type="button" id="aiCloseBtn" class="modal__close" aria-label="Cerrar">✕</button>
+    <h2 id="aiModalTitle">✨ Expandir con IA</h2>
+    <p id="aiModalIntro" class="modal__intro">Notitas Mágicas todavía no puede llamar a la IA por su cuenta, pero te dejamos el mensaje listo para que se lo pegues a Claude y traigas la respuesta de vuelta. Son 3 pasitos:</p>
+    <p id="aiAutoStatus" class="modal__auto-status" hidden></p>
+    <ol class="modal__steps">
+      <li id="aiStepCopy">
+        <span class="modal__step-label">1. Copia este mensaje</span>
+        <textarea id="aiPromptText" class="modal__textarea" readonly rows="6"></textarea>
+        <div class="modal__row">
+          <button type="button" id="aiCopyBtn" class="btn btn--primary btn--small">📋 Copiar mensaje</button>
+          <span id="copyFeedback" class="modal__feedback" aria-live="polite"></span>
+        </div>
+      </li>
+      <li id="aiStepOpen">
+        <span class="modal__step-label">2. Pégalo en Claude</span>
+        <a href="https://claude.ai/new" target="_blank" rel="noopener noreferrer" class="btn btn--ghost btn--small">🔗 Abrir Claude en pestaña nueva</a>
+      </li>
+      <li>
+        <span class="modal__step-label" id="aiStepThreeLabel">3. Trae la respuesta de vuelta</span>
+        <textarea id="aiPasteText" class="modal__textarea" rows="6" placeholder="Pega aquí lo que te devolvió la IA..."></textarea>
+        <div class="modal__row" id="aiActionRow"></div>
+      </li>
+    </ol>
+  </div>
+</div>
+
+<div id="aiKeyModal" class="modal-backdrop" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="aiKeyModalTitle">
+    <button type="button" id="aiKeyCloseBtn" class="modal__close" aria-label="Cerrar">✕</button>
+    <h2 id="aiKeyModalTitle">🔑 Conecta tu IA gratis</h2>
+    <p class="modal__intro">Con esto, Expandir, Mapa, Quiz y Decorar funcionan solitos en la página, sin copiar ni pegar nada. Usa Gemini, la IA de Google, que tiene una capa gratis y no pide tarjeta. Tu llave se guarda solo en este navegador, en tu dispositivo — nunca se envía a ningún lado más que a Google.</p>
+    <ol class="modal__steps">
+      <li>
+        <span class="modal__step-label">1. Consigue tu llave gratis</span>
+        <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="btn btn--ghost btn--small">🔗 Abrir Google AI Studio</a>
+      </li>
+      <li>
+        <span class="modal__step-label">2. Pégala aquí y guarda</span>
+        <input type="password" id="aiKeyInput" class="modal__textarea" placeholder="Pega tu llave aquí..." autocomplete="off" spellcheck="false">
+        <div class="modal__row">
+          <button type="button" id="aiKeySaveBtn" class="btn btn--primary btn--small">💾 Guardar llave</button>
+          <button type="button" id="aiKeyRemoveBtn" class="btn btn--ghost btn--small">🗑️ Quitar llave</button>
+        </div>
+        <p id="aiKeyStatus" class="modal__feedback" aria-live="polite"></p>
+      </li>
+    </ol>
+  </div>
+</div>
+
+<div id="templatesModal" class="modal-backdrop" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="templatesModalTitle">
+    <button type="button" id="templatesCloseBtn" class="modal__close" aria-label="Cerrar">✕</button>
+    <h2 id="templatesModalTitle">📋 Empezar con una plantilla</h2>
+    <p class="modal__intro">Elige una y arrancas con la estructura lista — solo rellena los espacios.</p>
+    <div id="templateList" class="template-list"></div>
+  </div>
+</div>
+
+<div id="mapModal" class="modal-backdrop" hidden>
+  <div class="modal modal--wide" role="dialog" aria-modal="true" aria-labelledby="mapModalTitle">
+    <button type="button" id="mapCloseBtn" class="modal__close" aria-label="Cerrar">✕</button>
+    <h2 id="mapModalTitle">🗺️ Mapa conceptual</h2>
+    <div id="mapCanvasWrap" class="map-canvas-wrap"></div>
+    <div class="modal__row">
+      <button type="button" id="mapRegenBtn" class="btn btn--ghost btn--small">🔁 Generar de nuevo</button>
+    </div>
+  </div>
+</div>
+
+<div id="quizModal" class="modal-backdrop" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="quizModalTitle">
+    <button type="button" id="quizCloseBtn" class="modal__close" aria-label="Cerrar">✕</button>
+    <h2 id="quizModalTitle">🧠 Quiz de repaso</h2>
+    <p id="quizProgress" class="quiz-progress"></p>
+    <div id="quizBody"></div>
+  </div>
+</div>
+
+<div id="toast" class="toast" hidden></div>
+
+<script>
+(function () {
+  'use strict';
+
+  var STORAGE_KEY = 'notitas-magicas-state-v1';
+  var GEMINI_KEY_STORAGE = 'notitas-magicas-gemini-key-v1';
+  var GEMINI_MODELS = ['gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-flash-latest'];
+  var NOTE_COLORS = ['yellow', 'mint', 'sky', 'pink', 'lilac', 'peach'];
+  var STICKER_PACKS = [
+    { id: 'basico', label: 'Básico', condition: '', unlock: function () { return true; }, stickers: ['⭐', '💖', '✨', '🌟', '🎀', '🌸'] },
+    { id: 'animalitos', label: 'Animalitos', condition: 'Crea 3 notas', unlock: function (s) { return s.notesCreated >= 3; }, stickers: ['🐱', '🐶', '🐰', '🦄', '🐻', '🐼'] },
+    { id: 'dulces', label: 'Dulces', condition: 'Usa la IA 3 veces', unlock: function (s) { return s.aiUses >= 3; }, stickers: ['🍓', '🍩', '🧁', '🍭', '🍦', '🎂'] },
+    { id: 'cosmico', label: 'Cósmico', condition: 'Crea 10 notas', unlock: function (s) { return s.notesCreated >= 10; }, stickers: ['🌈', '☁️', '🔥', '💎', '🎈', '🪐'] },
+    { id: 'estudiosos', label: 'Estudiosos', condition: 'Completa 1 quiz', unlock: function (s) { return s.quizzesCompleted >= 1; }, stickers: ['📚', '🏆', '🎓', '✏️', '🧠', '✅'] }
+  ];
+  var TEMPLATES = [
+    { id: 'clase', icon: '📚', name: 'Clase', desc: 'Para apuntes de una clase o curso', color: 'sky', content: 'Tema: \n\nPuntos clave:\n- \n- \n- \n\nDudas: \n\nTarea: ' },
+    { id: 'reunion', icon: '🤝', name: 'Reunión', desc: 'Para juntas y llamadas de trabajo', color: 'mint', content: 'Con quién: \n\nDecisiones: \n\nPendientes: \n\nPróximo paso: ' },
+    { id: 'lectura', icon: '📖', name: 'Lectura', desc: 'Para libros, artículos o videos', color: 'lilac', content: 'Fuente: \n\nIdea principal: \n\nCita o dato para recordar: \n\nCómo lo voy a usar: ' }
+  ];
+
+  var state = null;
+  var currentView = 'notebook';
+  var armedSticker = null;
+  var currentFlow = null;
+  var geminiApiKey = '';
+  var quizState = null;
+  var lastDeleted = null;
+  var lastDeletedTimeout = null;
+  var toastTimeout = null;
+  var mascotBubbleTimeout = null;
+  var MASCOT_MESSAGES = {
+    idle: ['¡Hola! Aquí estoy 🌤️', 'Anota lo que sea, hasta lo chiquito cuenta 💗', '¿Ya viste el mapa conceptual? 🗺️', 'No tiene que ser perfecto, solo tuyo ✏️', 'Estoy orgullosa de ti por escribir hoy 🎀'],
+    note: ['¡Otra nota! Vas genial 🎉', '¡Eso es! Sigue así ✏️', '¡Una idea menos perdida! 💭'],
+    magic: ['✨ ¡Magia lista!', '¡La IA hizo su trabajo! ✨', '¡Ya quedó más completo! 📖'],
+    sticker: ['💖 ¡Qué lindo!', '¡Me encanta esa pegatina! 🎀', '¡Se ve hermoso! ✨'],
+    unlock: ['🎉 ¡Nueva colección!', '¡Lo lograste! 🏆', '¡Sigue así, hay más por desbloquear! 🎁'],
+    quizGood: ['🏆 ¡Increíble memoria!', '¡Se nota que estudiaste! 🌟', '¡Lo dominas! 🎓'],
+    quizSoft: ['💌 ¡Vas a lograrlo!', 'Repasar es parte de aprender 🌱', '¡La próxima te va mejor! 💪'],
+    decor: ['💗 ¡Quedó supercute!', '¡Le puse cariñito! 🌸', '✨ ¡Así se ve más bonita!']
+  };
+  var DECOR_BULLETS = ['💗', '🌸', '✨', '🤍', '⭐', '🦋'];
+  var DECOR_DIVIDERS = ['· · ♡ · ·', '✧ · · ✧', '˚ ༘ ⋆｡˚ ⋆'];
+
+  function uid(prefix) {
+    return prefix + '_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+  }
+  function clamp(n, min, max) { return Math.min(max, Math.max(min, n)); }
+  function escapeHTML(str) {
+    return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+  function getNoteById(id) {
+    return state.notes.filter(function (n) { return n.id === id; })[0] || null;
+  }
+
+  function defaultState() {
+    return { notes: [], stats: { notesCreated: 0, aiUses: 0, quizzesCompleted: 0 }, seenPacks: ['basico'], boardMap: null, boardQuiz: null, view: 'notebook' };
+  }
+
+  function loadState() {
+    var d = defaultState();
+    try {
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) { state = d; return; }
+      var parsed = JSON.parse(raw);
+      state = {
+        notes: Array.isArray(parsed.notes) ? parsed.notes.map(function (n) {
+          return {
+            id: n && n.id ? n.id : uid('note'),
+            title: n && typeof n.title === 'string' ? n.title : '',
+            content: n && typeof n.content === 'string' ? n.content : '',
+            color: n && NOTE_COLORS.indexOf(n.color) !== -1 ? n.color : NOTE_COLORS[0],
+            stickers: n && Array.isArray(n.stickers) ? n.stickers.filter(function (s) { return s && typeof s.emoji === 'string'; }).map(function (s) {
+              return { id: s.id || uid('sk'), emoji: s.emoji, x: Number(s.x) || 50, y: Number(s.y) || 50 };
+            }) : [],
+            conceptMap: n && n.conceptMap && typeof n.conceptMap.central === 'string' && Array.isArray(n.conceptMap.branches) ? n.conceptMap : null,
+            quiz: n && Array.isArray(n.quiz) ? n.quiz : null,
+            createdAt: (n && n.createdAt) || Date.now()
+          };
+        }) : [],
+        stats: {
+          notesCreated: (parsed.stats && parsed.stats.notesCreated) || 0,
+          aiUses: (parsed.stats && parsed.stats.aiUses) || 0,
+          quizzesCompleted: (parsed.stats && parsed.stats.quizzesCompleted) || 0
+        },
+        seenPacks: Array.isArray(parsed.seenPacks) ? parsed.seenPacks : ['basico'],
+        boardMap: parsed.boardMap && typeof parsed.boardMap.central === 'string' && Array.isArray(parsed.boardMap.branches) ? parsed.boardMap : null,
+        boardQuiz: Array.isArray(parsed.boardQuiz) ? parsed.boardQuiz : null,
+        view: parsed.view === 'board' ? 'board' : 'notebook'
+      };
+    } catch (err) {
+      state = d;
+    }
+  }
+
+  function saveState() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (err) { /* storage unavailable */ }
+  }
+
+  function unlockedPackIds() {
+    return STICKER_PACKS.filter(function (p) { return p.unlock(state.stats); }).map(function (p) { return p.id; });
+  }
+
+  function computeNewUnlocks() {
+    var unlocked = unlockedPackIds();
+    var newOnes = unlocked.filter(function (id) { return state.seenPacks.indexOf(id) === -1; });
+    if (newOnes.length) { state.seenPacks = state.seenPacks.concat(newOnes); }
+    return newOnes.map(function (id) {
+      var pack = STICKER_PACKS.filter(function (p) { return p.id === id; })[0];
+      return pack ? pack.label : id;
+    });
+  }
+
+  /* ---------- Rendering ---------- */
+  function hashRotation(id) {
+    var h = 0;
+    for (var i = 0; i < id.length; i++) { h = (h * 31 + id.charCodeAt(i)) % 1000; }
+    return (h % 9) - 4;
+  }
+
+  function noteHTML(note, variant) {
+    variant = variant || 'card';
+    var isEntry = variant === 'entry';
+    var deg = isEntry ? 0 : hashRotation(note.id);
+    var wrapperClass = 'note note--' + note.color + (isEntry ? ' entry' : '');
+    var surfaceClass = 'note__surface' + (isEntry ? ' entry__surface' : '');
+    var toolbarClass = 'note__toolbar' + (isEntry ? ' entry__toolbar' : '');
+    return '' +
+      '<article class="' + wrapperClass + '" data-id="' + note.id + '" style="--r:' + deg + 'deg">' +
+        '<div class="' + surfaceClass + '" data-role="surface">' +
+          '<div class="' + toolbarClass + '">' +
+            '<button type="button" class="chip-btn" data-action="color" title="Cambiar color" aria-label="Cambiar color de la nota">🎨</button>' +
+            '<button type="button" class="chip-btn chip-btn--decor" data-action="decorate" title="Decorar con corazones y separadores" aria-label="Decorar nota al instante">💗</button>' +
+            '<button type="button" class="chip-btn chip-btn--download" data-action="download" title="Descargar como imagen" aria-label="Descargar esta nota como imagen">🖼️</button>' +
+            '<button type="button" class="chip-btn chip-btn--magic" data-action="aimenu" title="Herramientas de IA" aria-label="Herramientas de inteligencia artificial">✨</button>' +
+            '<button type="button" class="chip-btn" data-action="delete" title="Eliminar nota" aria-label="Eliminar nota">🗑️</button>' +
+          '</div>' +
+          '<input class="note__title" data-role="title" type="text" placeholder="Título de tu nota">' +
+          '<textarea class="note__content" data-role="content" placeholder="Escribe algo, aunque sea poquito... la IA te ayuda a completarlo ✨" rows="' + (isEntry ? 2 : 3) + '"></textarea>' +
+          '<div class="note__stickers" data-role="stickers"></div>' +
+          '<div class="color-popover" data-role="colorpop" hidden>' +
+            NOTE_COLORS.map(function (c) {
+              return '<button type="button" class="color-dot color-dot--' + c + '" data-color="' + c + '" aria-label="Color ' + c + '"></button>';
+            }).join('') +
+          '</div>' +
+          '<div class="ai-popover" data-role="aipop" hidden>' +
+            '<button type="button" class="ai-popover__item" data-ai-action="expand">✨ Expandir texto</button>' +
+            '<button type="button" class="ai-popover__item" data-ai-action="map">🗺️ Mapa conceptual</button>' +
+            '<button type="button" class="ai-popover__item" data-ai-action="quiz">🧠 Quiz de repaso</button>' +
+          '</div>' +
+        '</div>' +
+      '</article>';
+  }
+
+  function groupNotesByDay(notes) {
+    var groups = [];
+    var map = {};
+    notes.forEach(function (note) {
+      var d = new Date(note.createdAt);
+      var key = d.getFullYear() + '-' + d.getMonth() + '-' + d.getDate();
+      if (!map[key]) {
+        var entry = { key: key, date: d, notes: [] };
+        map[key] = entry;
+        groups.push(entry);
+      }
+      map[key].notes.push(note);
+    });
+    groups.sort(function (a, b) { return b.date - a.date; });
+    return groups;
+  }
+  function formatDayLabel(date) {
+    var today = new Date();
+    var startOf = function (d) { return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime(); };
+    var diffDays = Math.round((startOf(today) - startOf(date)) / 86400000);
+    if (diffDays === 0) return 'Hoy';
+    if (diffDays === 1) return 'Ayer';
+    var days = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
+    var months = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+    var label = days[date.getDay()] + ', ' + date.getDate() + ' de ' + months[date.getMonth()];
+    if (date.getFullYear() !== today.getFullYear()) label += ' de ' + date.getFullYear();
+    return label;
+  }
+
+  function emptyStateHTML() {
+    return '' +
+      '<div class="empty-state">' +
+        '<div class="empty-state__stickers" aria-hidden="true">🎀 ✨ 🌸</div>' +
+        '<h2>Tu tablero está vacío</h2>' +
+        '<p>Crea tu primera nota, decórala con stickers, y si la dejaste muy resumida, pídele ayuda a la IA para completarla.</p>' +
+        '<button type="button" class="btn btn--primary js-add-note">➕ Crear mi primera nota</button>' +
+      '</div>';
+  }
+
+  function autoGrow(el) {
+    el.style.height = 'auto';
+    el.style.height = el.scrollHeight + 'px';
+  }
+
+  function renderStickers(noteEl, note) {
+    var layer = noteEl.querySelector('[data-role="stickers"]');
+    layer.innerHTML = note.stickers.map(function (s) {
+      return '<button type="button" class="placed-sticker" data-sticker-id="' + s.id + '" style="left:' + s.x + '%;top:' + s.y + '%" aria-label="Quitar sticker ' + s.emoji + '">' + s.emoji + '</button>';
+    }).join('');
+  }
+
+  function populateNoteEls(containerEl, notes) {
+    notes.forEach(function (note) {
+      var el = containerEl.querySelector('.note[data-id="' + note.id + '"]');
+      if (!el) return;
+      el.querySelector('[data-role="title"]').value = note.title;
+      var contentEl = el.querySelector('[data-role="content"]');
+      contentEl.value = note.content;
+      autoGrow(contentEl);
+      renderStickers(el, note);
+    });
+  }
+
+  function renderBoard() {
+    var board = document.getElementById('board');
+    if (!state.notes.length) {
+      board.innerHTML = emptyStateHTML();
+      return;
+    }
+    board.innerHTML = state.notes.map(function (n) { return noteHTML(n, 'card'); }).join('');
+    populateNoteEls(board, state.notes);
+  }
+
+  function renderNotebook() {
+    var el = document.getElementById('notebook');
+    if (!state.notes.length) {
+      el.innerHTML = emptyStateHTML();
+      return;
+    }
+    var groups = groupNotesByDay(state.notes);
+    el.innerHTML = groups.map(function (g) {
+      return '<section class="day-group">' +
+        '<h3 class="day-group__label"><span aria-hidden="true">📌</span> ' + escapeHTML(formatDayLabel(g.date)) + '</h3>' +
+        '<div class="day-group__entries">' + g.notes.map(function (n) { return noteHTML(n, 'entry'); }).join('') + '</div>' +
+      '</section>';
+    }).join('');
+    populateNoteEls(el, state.notes);
+  }
+
+  function renderNotesArea() {
+    var boardEl = document.getElementById('board');
+    var notebookEl = document.getElementById('notebook');
+    if (currentView === 'board') {
+      renderBoard();
+      notebookEl.innerHTML = '';
+      boardEl.hidden = false;
+      notebookEl.hidden = true;
+    } else {
+      renderNotebook();
+      boardEl.innerHTML = '';
+      notebookEl.hidden = false;
+      boardEl.hidden = true;
+    }
+  }
+
+  function syncViewToggleButtons() {
+    document.querySelectorAll('.view-toggle__btn').forEach(function (btn) {
+      var isActive = btn.dataset.view === currentView;
+      btn.classList.toggle('is-active', isActive);
+      btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
+    });
+  }
+
+  function setView(view) {
+    if (view !== 'board' && view !== 'notebook') return;
+    currentView = view;
+    state.view = view;
+    saveState();
+    renderAll();
+  }
+
+  function renderTray() {
+    var wrap = document.getElementById('stickerPacks');
+    var unlocked = unlockedPackIds();
+    wrap.innerHTML = STICKER_PACKS.map(function (pack) {
+      var isUnlocked = unlocked.indexOf(pack.id) !== -1;
+      var labelText = isUnlocked ? pack.label : ('🔒 ' + pack.condition);
+      var chips = pack.stickers.map(function (s) {
+        return isUnlocked
+          ? '<button type="button" class="sticker-chip" data-emoji="' + s + '" aria-label="Sticker ' + s + '">' + s + '</button>'
+          : '<span class="sticker-chip sticker-chip--locked" aria-hidden="true">' + s + '</span>';
+      }).join('');
+      return '<div class="sticker-pack' + (isUnlocked ? '' : ' sticker-pack--locked') + '">' +
+        '<span class="sticker-pack__label">' + labelText + '</span>' +
+        '<div class="sticker-pack__row">' + chips + '</div>' +
+      '</div>';
+    }).join('');
+  }
+
+  function renderStats() {
+    document.getElementById('statNotes').textContent = state.notes.length;
+    document.getElementById('statAI').textContent = state.stats.aiUses;
+    document.getElementById('statQuiz').textContent = state.stats.quizzesCompleted;
+    document.getElementById('statPacks').textContent = unlockedPackIds().length + '/' + STICKER_PACKS.length;
+  }
+
+  function renderAll() {
+    renderStats();
+    renderTray();
+    syncViewToggleButtons();
+    renderNotesArea();
+  }
+
+  /* ---------- Toast ---------- */
+  function hideToast() {
+    var toast = document.getElementById('toast');
+    toast.classList.remove('is-visible');
+    setTimeout(function () { toast.hidden = true; }, 200);
+  }
+  function showToast(message, opts) {
+    opts = opts || {};
+    var toast = document.getElementById('toast');
+    clearTimeout(toastTimeout);
+    toast.innerHTML = '';
+    var span = document.createElement('span');
+    span.textContent = message;
+    toast.appendChild(span);
+    if (opts.actionLabel) {
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'toast__action';
+      btn.textContent = opts.actionLabel;
+      btn.addEventListener('click', function () { if (opts.onAction) opts.onAction(); });
+      toast.appendChild(btn);
+    }
+    toast.hidden = false;
+    requestAnimationFrame(function () { toast.classList.add('is-visible'); });
+    toastTimeout = setTimeout(hideToast, opts.duration || 3200);
+  }
+
+  /* ---------- Mascot ---------- */
+  function reactMascot(type) {
+    var svg = document.getElementById('mascotSvg');
+    var bubble = document.getElementById('mascotBubble');
+    if (!svg || !bubble) return;
+    var pool = MASCOT_MESSAGES[type] || MASCOT_MESSAGES.idle;
+    var msg = pool[Math.floor(Math.random() * pool.length)];
+    bubble.textContent = msg;
+    bubble.hidden = false;
+    clearTimeout(mascotBubbleTimeout);
+    mascotBubbleTimeout = setTimeout(function () { bubble.hidden = true; }, 2600);
+    svg.classList.remove('is-bouncing');
+    void svg.offsetWidth;
+    svg.classList.add('is-bouncing');
+    if (type === 'magic' || type === 'unlock') {
+      svg.classList.add('is-sparkly');
+      setTimeout(function () { svg.classList.remove('is-sparkly'); }, 2200);
+    }
+  }
+
+  /* ---------- Notes actions ---------- */
+  function addNote() {
+    var color = NOTE_COLORS[state.notes.length % NOTE_COLORS.length];
+    var note = { id: uid('note'), title: '', content: '', color: color, stickers: [], conceptMap: null, quiz: null, createdAt: Date.now() };
+    state.notes.unshift(note);
+    state.stats.notesCreated += 1;
+    var newPacks = computeNewUnlocks();
+    saveState();
+    renderAll();
+    requestAnimationFrame(function () {
+      var el = document.querySelector('.note[data-id="' + note.id + '"] [data-role="title"]');
+      if (el) el.focus();
+    });
+    reactMascot(newPacks.length ? 'unlock' : 'note');
+    if (newPacks.length) { showToast('🎉 ¡Nuevos stickers: ' + newPacks.join(', ') + '!', { duration: 4500 }); }
+  }
+
+  /* ---------- Templates ---------- */
+  function renderTemplateList() {
+    var wrap = document.getElementById('templateList');
+    wrap.innerHTML = TEMPLATES.map(function (tpl) {
+      return '<button type="button" class="template-card c-' + tpl.color + '" data-template-id="' + tpl.id + '">' +
+        '<span class="template-card__icon" aria-hidden="true">' + tpl.icon + '</span>' +
+        '<span class="template-card__body">' +
+          '<span class="template-card__name">' + escapeHTML(tpl.name) + '</span>' +
+          '<span class="template-card__desc">' + escapeHTML(tpl.desc) + '</span>' +
+        '</span>' +
+      '</button>';
+    }).join('');
+  }
+  function openTemplatesModal() {
+    renderTemplateList();
+    document.getElementById('templatesModal').hidden = false;
+  }
+  function closeTemplatesModal() {
+    document.getElementById('templatesModal').hidden = true;
+  }
+  function createNoteFromTemplate(templateId) {
+    var tpl = TEMPLATES.filter(function (t) { return t.id === templateId; })[0];
+    if (!tpl) return;
+    var note = { id: uid('note'), title: tpl.name, content: tpl.content, color: tpl.color, stickers: [], conceptMap: null, quiz: null, createdAt: Date.now() };
+    state.notes.unshift(note);
+    state.stats.notesCreated += 1;
+    var newPacks = computeNewUnlocks();
+    saveState();
+    closeTemplatesModal();
+    renderAll();
+    requestAnimationFrame(function () {
+      var contentEl = document.querySelector('.note[data-id="' + note.id + '"] [data-role="content"]');
+      if (contentEl) {
+        contentEl.focus();
+        var firstLineEnd = tpl.content.indexOf('\n');
+        var pos = firstLineEnd === -1 ? tpl.content.length : firstLineEnd;
+        contentEl.setSelectionRange(pos, pos);
+      }
+    });
+    reactMascot(newPacks.length ? 'unlock' : 'note');
+    if (newPacks.length) { showToast('🎉 ¡Nuevos stickers: ' + newPacks.join(', ') + '!', { duration: 4500 }); }
+  }
+
+  function setNoteColor(id, color) {
+    var note = state.notes.filter(function (n) { return n.id === id; })[0];
+    if (!note) return;
+    note.color = color;
+    saveState();
+    var el = document.querySelector('.note[data-id="' + id + '"]');
+    if (el) {
+      var isEntry = el.classList.contains('entry');
+      el.className = 'note note--' + color + (isEntry ? ' entry' : '');
+    }
+    document.querySelectorAll('.color-popover').forEach(function (p) { p.hidden = true; });
+  }
+
+  function cutifyText(text) {
+    if (!text || !text.trim()) return text;
+    var enderChars = ['💗', '✨', '🌸', '♡', '💕', '🤍', '⭐', '🦋', '🎀'];
+    var rawParagraphs = text.split(/\n\s*\n/);
+    var paragraphs = rawParagraphs
+      .map(function (p) { return p.replace(/\s+$/, ''); })
+      .filter(function (p) { return DECOR_DIVIDERS.indexOf(p.trim()) === -1; })
+      .filter(function (p) { return p.trim() !== ''; });
+    if (!paragraphs.length) return text;
+    var bulletIdx = 0;
+    var decoratedParagraphs = paragraphs.map(function (p) {
+      var lines = p.split('\n').map(function (line) {
+        var trimmed = line.replace(/^\s+/, '');
+        var indent = line.slice(0, line.length - trimmed.length);
+        var isListItem = /^[-*•]\s+/.test(trimmed);
+        var startsWithBullet = DECOR_BULLETS.some(function (b) { return trimmed.indexOf(b + ' ') === 0; });
+        if (isListItem && !startsWithBullet) {
+          var content = trimmed.replace(/^[-*•]\s+/, '');
+          var bullet = DECOR_BULLETS[bulletIdx % DECOR_BULLETS.length];
+          bulletIdx++;
+          return indent + bullet + ' ' + content;
+        }
+        return line;
+      });
+      return lines.join('\n');
+    });
+    var pieces = [];
+    decoratedParagraphs.forEach(function (p, idx) {
+      if (idx > 0) pieces.push(DECOR_DIVIDERS[(idx - 1) % DECOR_DIVIDERS.length]);
+      pieces.push(p);
+    });
+    var result = pieces.join('\n\n');
+    var endsWithCute = enderChars.some(function (c) { return result.slice(-c.length) === c; });
+    if (!endsWithCute) result = result + ' 💕';
+    return result;
+  }
+
+  function decorateNote(id) {
+    var note = getNoteById(id);
+    if (!note) return;
+    var titleEmojis = ['🌸', '💗', '✨'];
+    var enderChars = ['💗', '✨', '🌸', '♡', '💕', '🤍', '⭐', '🦋', '🎀'];
+    var newTitle = note.title;
+    if (newTitle && newTitle.trim()) {
+      var t = newTitle.trim();
+      var alreadyCute = titleEmojis.concat(enderChars).some(function (e) { return t.indexOf(e) === 0; });
+      if (!alreadyCute) {
+        var pickIdx = Math.abs(hashRotation(note.id)) % titleEmojis.length;
+        newTitle = titleEmojis[pickIdx] + ' ' + t;
+      } else {
+        newTitle = t;
+      }
+    }
+    var newContent = cutifyText(note.content);
+    if (newTitle === note.title && newContent === note.content) {
+      showToast('💗 ¡Ya está bien cute!', { duration: 2200 });
+      return;
+    }
+    note.title = newTitle;
+    note.content = newContent;
+    saveState();
+    var el = document.querySelector('.note[data-id="' + id + '"]');
+    if (el) {
+      var titleEl = el.querySelector('[data-role="title"]');
+      var contentEl = el.querySelector('[data-role="content"]');
+      if (titleEl) titleEl.value = note.title;
+      if (contentEl) { contentEl.value = note.content; autoGrow(contentEl); }
+    }
+    reactMascot('decor');
+  }
+
+  function cssVar(name) {
+    return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  }
+
+  function roundRectPath(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.lineTo(x + w - r, y);
+    ctx.arcTo(x + w, y, x + w, y + r, r);
+    ctx.lineTo(x + w, y + h - r);
+    ctx.arcTo(x + w, y + h, x + w - r, y + h, r);
+    ctx.lineTo(x + r, y + h);
+    ctx.arcTo(x, y + h, x, y + h - r, r);
+    ctx.lineTo(x, y + r);
+    ctx.arcTo(x, y, x + r, y, r);
+    ctx.closePath();
+  }
+
+  function drawTape(ctx, cx, cy, w, h, angleDeg, color) {
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(angleDeg * Math.PI / 180);
+    ctx.globalAlpha = 0.55;
+    ctx.fillStyle = color;
+    ctx.fillRect(-w / 2, -h / 2, w, h);
+    ctx.restore();
+  }
+
+  function wrapCanvasText(ctx, text, maxWidth) {
+    var paragraphs = String(text || '').split('\n');
+    var lines = [];
+    paragraphs.forEach(function (p) {
+      if (!p) { lines.push(''); return; }
+      var words = p.split(' ');
+      var current = '';
+      words.forEach(function (w) {
+        var test = current ? current + ' ' + w : w;
+        if (ctx.measureText(test).width > maxWidth && current) {
+          lines.push(current);
+          current = w;
+        } else {
+          current = test;
+        }
+      });
+      if (current) lines.push(current);
+    });
+    return lines;
+  }
+
+  function exportNoteAsImage(id) {
+    var note = getNoteById(id);
+    if (!note) return;
+    var hasContent = (note.title && note.title.trim()) || (note.content && note.content.trim());
+    if (!hasContent) { showToast('Escribe algo en la nota primero ✍️'); return; }
+    var ready = (document.fonts && document.fonts.ready) ? document.fonts.ready : Promise.resolve();
+    ready.then(function () { renderNoteImage(note); }).catch(function () { renderNoteImage(note); });
+  }
+
+  function renderNoteImage(note) {
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var W = 640;
+    var padding = 40;
+    var contentWidth = W - padding * 2 - 28;
+
+    var scratch = document.createElement('canvas');
+    var sctx = scratch.getContext('2d');
+
+    var titleText = note.title && note.title.trim() ? note.title.trim() : 'Sin título';
+    var bodyText = note.content && note.content.trim() ? note.content.trim() : '(nota vacía)';
+
+    sctx.font = '700 30px "Baloo 2", sans-serif';
+    var titleLines = wrapCanvasText(sctx, titleText, contentWidth);
+    var titleTruncated = false;
+    if (titleLines.length > 3) { titleLines = titleLines.slice(0, 3); titleLines[2] += '…'; titleTruncated = true; }
+
+    sctx.font = '400 21px "Nunito", sans-serif';
+    var bodyLines = wrapCanvasText(sctx, bodyText, contentWidth);
+    var bodyTruncated = false;
+    if (bodyLines.length > 40) { bodyLines = bodyLines.slice(0, 40); bodyTruncated = true; }
+
+    var stickers = note.stickers || [];
+    var titleLineHeight = 38;
+    var bodyLineHeight = 30;
+    var topDeco = 56;
+    var stickerRows = stickers.length ? Math.ceil(Math.min(stickers.length, 14) / 8) : 0;
+    var stickerAreaHeight = stickerRows ? (stickerRows * 38 + 20) : 0;
+    var truncatedNoteHeight = (titleTruncated || bodyTruncated) ? 26 : 0;
+    var footerHeight = 44;
+
+    var H = topDeco + (titleLines.length * titleLineHeight) + 16 + (bodyLines.length * bodyLineHeight) +
+      stickerAreaHeight + truncatedNoteHeight + footerHeight + padding;
+    H = Math.max(H, 360);
+
+    var canvas = document.createElement('canvas');
+    canvas.width = Math.round(W * dpr);
+    canvas.height = Math.round(H * dpr);
+    var ctx = canvas.getContext('2d');
+    ctx.scale(dpr, dpr);
+    ctx.textBaseline = 'top';
+
+    var bg = cssVar('--note-' + note.color) || '#FFE79A';
+    var ink = cssVar('--note-' + note.color + '-ink') || '#3a2c12';
+    var accent = cssVar('--accent') || '#ff8fb1';
+    var pageBg = cssVar('--board') || '#FDF6EC';
+
+    ctx.fillStyle = pageBg;
+    ctx.fillRect(0, 0, W, H);
+
+    var cardX = 14, cardY = 14, cardW = W - 28, cardH = H - 28;
+    ctx.save();
+    ctx.shadowColor = 'rgba(0,0,0,0.18)';
+    ctx.shadowBlur = 26;
+    ctx.shadowOffsetY = 12;
+    ctx.fillStyle = bg;
+    roundRectPath(ctx, cardX, cardY, cardW, cardH, 26);
+    ctx.fill();
+    ctx.restore();
+
+    drawTape(ctx, cardX + 26 + 39, cardY, 78, 22, -8, accent);
+    drawTape(ctx, cardX + cardW - 26 - 39, cardY, 78, 22, 7, accent);
+
+    var textX = padding;
+    var textMaxX = W - padding;
+    var cursorY = topDeco;
+
+    ctx.fillStyle = ink;
+    ctx.font = '700 30px "Baloo 2", sans-serif';
+    titleLines.forEach(function (line) {
+      ctx.fillText(line, textX, cursorY, textMaxX - textX);
+      cursorY += titleLineHeight;
+    });
+
+    cursorY += 16;
+    ctx.font = '400 21px "Nunito", sans-serif';
+    bodyLines.forEach(function (line) {
+      ctx.fillText(line, textX, cursorY, textMaxX - textX);
+      cursorY += bodyLineHeight;
+    });
+
+    if (stickers.length) {
+      cursorY += 14;
+      ctx.font = '30px sans-serif';
+      stickers.slice(0, 14).forEach(function (s, i) {
+        var col = i % 8;
+        var row = Math.floor(i / 8);
+        ctx.fillText(s.emoji, textX + col * 34, cursorY + row * 38);
+      });
+      cursorY += stickerAreaHeight;
+    }
+
+    if (titleTruncated || bodyTruncated) {
+      ctx.font = 'italic 400 14px "Nunito", sans-serif';
+      ctx.globalAlpha = 0.6;
+      ctx.fillText('… nota completa en la app 📖', textX, cursorY);
+      ctx.globalAlpha = 1;
+    }
+
+    ctx.font = 'italic 600 14px "Nunito", sans-serif';
+    ctx.globalAlpha = 0.55;
+    ctx.fillText('🎀 Hecho con Notitas Mágicas', textX, cardY + cardH - 30);
+    ctx.globalAlpha = 1;
+
+    canvas.toBlob(function (blob) {
+      if (!blob) { showToast('No se pudo generar la imagen 😢'); return; }
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      var safeName = (note.title && note.title.trim() ? note.title.trim() : 'nota')
+        .replace(/[^a-zA-Z0-9áéíóúÁÉÍÓÚñÑüÜ\s-]/g, '')
+        .trim().replace(/\s+/g, '-').toLowerCase().slice(0, 40) || 'nota';
+      a.href = url;
+      a.download = 'notita-' + safeName + '.png';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+    }, 'image/png');
+
+    reactMascot('sticker');
+    showToast('🖼️ ¡Imagen descargada!', { duration: 2400 });
+  }
+
+  function deleteNoteWithUndo(id) {
+    var idx = -1;
+    for (var i = 0; i < state.notes.length; i++) { if (state.notes[i].id === id) { idx = i; break; } }
+    if (idx === -1) return;
+    var removed = state.notes.splice(idx, 1)[0];
+    lastDeleted = { note: removed, index: idx };
+    saveState();
+    renderAll();
+    clearTimeout(lastDeletedTimeout);
+    showToast('🗑️ Nota eliminada', { actionLabel: 'Deshacer', onAction: undoDelete, duration: 6000 });
+    lastDeletedTimeout = setTimeout(function () { lastDeleted = null; }, 6000);
+  }
+  function undoDelete() {
+    if (!lastDeleted) return;
+    state.notes.splice(lastDeleted.index, 0, lastDeleted.note);
+    lastDeleted = null;
+    clearTimeout(lastDeletedTimeout);
+    saveState();
+    renderAll();
+    hideToast();
+  }
+
+  function removeSticker(noteId, stickerId) {
+    var note = state.notes.filter(function (n) { return n.id === noteId; })[0];
+    if (!note) return;
+    note.stickers = note.stickers.filter(function (s) { return s.id !== stickerId; });
+    saveState();
+    var el = document.querySelector('.note[data-id="' + noteId + '"]');
+    if (el) renderStickers(el, note);
+  }
+
+  function placeStickerAt(surfaceEl, clientX, clientY) {
+    var rect = surfaceEl.getBoundingClientRect();
+    var xPct = clamp(((clientX - rect.left) / rect.width) * 100, 6, 94);
+    var yPct = clamp(((clientY - rect.top) / rect.height) * 100, 10, 88);
+    var noteEl = surfaceEl.closest('.note');
+    var note = state.notes.filter(function (n) { return n.id === noteEl.dataset.id; })[0];
+    if (!note) return;
+    note.stickers.push({ id: uid('sk'), emoji: armedSticker, x: xPct, y: yPct });
+    saveState();
+    renderStickers(noteEl, note);
+    disarmSticker();
+    reactMascot('sticker');
+  }
+
+  function disarmSticker() {
+    armedSticker = null;
+    document.querySelectorAll('.sticker-chip.is-armed').forEach(function (c) { c.classList.remove('is-armed'); });
+    document.getElementById('armHint').hidden = true;
+  }
+
+  /* ---------- AI flows (expand / map / quiz) ---------- */
+  function noteScopeText(note) {
+    var title = note && note.title && note.title.trim() ? note.title.trim() : '(sin título)';
+    var content = note && note.content && note.content.trim() ? note.content.trim() : '(nota vacía)';
+    return 'Título: ' + title + '\n' + content;
+  }
+  function boardScopeText() {
+    return state.notes.map(function (n) {
+      var t = n.title && n.title.trim() ? n.title.trim() : '(sin título)';
+      var c = n.content && n.content.trim() ? n.content.trim() : '(vacío)';
+      return '- ' + t + ': ' + c;
+    }).join('\n');
+  }
+  function scopeTextFor(scope, noteId) {
+    if (scope === 'board') return boardScopeText();
+    var note = getNoteById(noteId);
+    return noteScopeText(note);
+  }
+
+  function loadGeminiKey() {
+    try { geminiApiKey = localStorage.getItem(GEMINI_KEY_STORAGE) || ''; } catch (e) { geminiApiKey = ''; }
+  }
+  function saveGeminiKey(key) {
+    geminiApiKey = key;
+    try { localStorage.setItem(GEMINI_KEY_STORAGE, key); } catch (e) {}
+  }
+  function clearGeminiKey() {
+    geminiApiKey = '';
+    try { localStorage.removeItem(GEMINI_KEY_STORAGE); } catch (e) {}
+  }
+  function renderAiKeyBtn() {
+    var btn = document.getElementById('aiKeyBtn');
+    if (!btn) return;
+    btn.textContent = geminiApiKey ? '🔑 IA conectada ✓' : '🔑 Conectar mi IA';
+  }
+  function openAiKeyModal() {
+    document.getElementById('aiKeyInput').value = geminiApiKey || '';
+    document.getElementById('aiKeyStatus').textContent = '';
+    document.getElementById('aiKeyModal').hidden = false;
+  }
+  function closeAiKeyModal() {
+    document.getElementById('aiKeyModal').hidden = true;
+  }
+
+  function callGeminiAPI(promptText) {
+    if (!geminiApiKey) { return Promise.reject({ code: 'no_key', message: 'Sin llave configurada' }); }
+    function tryModel(idx) {
+      if (idx >= GEMINI_MODELS.length) {
+        return Promise.reject({ code: 'unknown', message: 'Ningún modelo respondió' });
+      }
+      var model = GEMINI_MODELS[idx];
+      var url = 'https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent';
+      return fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-goog-api-key': geminiApiKey },
+        body: JSON.stringify({ contents: [{ parts: [{ text: promptText }] }] })
+      }).then(function (res) {
+        if (res.status === 404) { return tryModel(idx + 1); }
+        if (res.status === 400 || res.status === 403) {
+          return res.json().catch(function () { return {}; }).then(function () {
+            return Promise.reject({ code: 'invalid_key', message: 'Llave inválida o sin permiso' });
+          });
+        }
+        if (res.status === 429) {
+          return Promise.reject({ code: 'rate_limited', message: 'Límite gratis alcanzado' });
+        }
+        if (!res.ok) {
+          return Promise.reject({ code: 'upstream_error', message: 'Error ' + res.status });
+        }
+        return res.json().then(function (data) {
+          var parts = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts;
+          var text = Array.isArray(parts) ? parts.map(function (p) { return p.text || ''; }).join('') : '';
+          if (!text || !text.trim()) { return Promise.reject({ code: 'empty', message: 'Respuesta vacía' }); }
+          return text.trim();
+        });
+      }).catch(function (err) {
+        if (err && err.code) return Promise.reject(err);
+        return Promise.reject({ code: 'network', message: 'No se pudo conectar' });
+      });
+    }
+    return tryModel(0);
+  }
+
+  function buildExpandPrompt(scopeText) {
+    return 'Ayúdame a expandir esta nota que dejé muy resumida.\n\n' +
+      'Primero fíjate si el contenido sigue algún marco o estructura conocida (por ejemplo un análisis FODA/DAFO, un canvas de modelo de negocio, un mapa de empatía, pros y contras, un esquema de clase con temas y subtemas, etc.). Si es así, desarrolla cada parte de ese marco a fondo con puntos concretos y específicos al contexto que ya escribí (nada genérico ni de relleno). Si no sigue ningún marco en particular, simplemente amplíala con más contexto, detalles y al menos un ejemplo práctico.\n\n' +
+      'Mantén mi idea principal, escribe en español con un tono claro y cercano, usa guiones "-" para las listas si hacen falta, y devuélveme solo el texto final ya expandido, listo para pegar en mi nota (sin explicaciones tuyas antes o después).\n\n' +
+      scopeText;
+  }
+  function buildMapPrompt(scopeText) {
+    return 'Quiero un mapa conceptual para estudiar mejor este contenido. Devuélveme ÚNICAMENTE un JSON válido, sin bloque de código, sin texto adicional antes o después, con exactamente esta forma:\n' +
+      '{"central":"tema principal en pocas palabras","branches":[{"label":"nombre de la rama","children":["subtema 1","subtema 2"]}]}\n\n' +
+      'Usa entre 3 y 6 ramas principales, y máximo 4 subtemas por rama, todo en español. Basado en este contenido:\n\n' + scopeText;
+  }
+  function buildQuizPrompt(scopeText) {
+    return 'Quiero repasar este contenido con un quiz corto de opción múltiple. Devuélveme ÚNICAMENTE un JSON válido, sin bloque de código, sin texto adicional, con exactamente esta forma:\n' +
+      '[{"question":"...","options":["...","...","...","..."],"answer":0,"explanation":"..."}]\n\n' +
+      '"answer" es el índice (empezando en 0) de la opción correcta dentro de "options". Crea entre 4 y 8 preguntas en español, basadas en este contenido:\n\n' + scopeText;
+  }
+
+  function stripCodeFence(text) {
+    var trimmed = text.trim();
+    var fenceMatch = trimmed.match(/^```[a-zA-Z]*\s*([\s\S]*?)\s*```$/);
+    return fenceMatch ? fenceMatch[1].trim() : trimmed;
+  }
+  function parseMapJSON(raw) {
+    var data = JSON.parse(stripCodeFence(raw));
+    if (!data || typeof data.central !== 'string' || !Array.isArray(data.branches)) throw new Error('shape');
+    var branches = data.branches.slice(0, 6).map(function (b) {
+      return {
+        label: (b && typeof b.label === 'string' && b.label.trim()) ? b.label.trim() : 'Idea',
+        children: (b && Array.isArray(b.children)) ? b.children.filter(function (c) { return typeof c === 'string' && c.trim(); }).slice(0, 4).map(function (c) { return c.trim(); }) : []
+      };
+    });
+    if (!branches.length) throw new Error('no branches');
+    return { central: data.central.trim() || 'Tema', branches: branches };
+  }
+  function parseQuizJSON(raw) {
+    var data = JSON.parse(stripCodeFence(raw));
+    if (!Array.isArray(data)) throw new Error('shape');
+    var qs = data.map(function (q) {
+      if (!q || typeof q.question !== 'string' || !Array.isArray(q.options) || q.options.length < 2) return null;
+      var answerIdx = typeof q.answer === 'number' ? q.answer : parseInt(q.answer, 10);
+      if (!(answerIdx >= 0 && answerIdx < q.options.length)) return null;
+      return {
+        question: q.question.trim(),
+        options: q.options.map(function (o) { return String(o); }),
+        answer: answerIdx,
+        explanation: typeof q.explanation === 'string' ? q.explanation.trim() : ''
+      };
+    }).filter(function (q) { return q; }).slice(0, 12);
+    if (!qs.length) throw new Error('no questions');
+    return qs;
+  }
+
+  function startNoteFlow(type, noteId) {
+    var note = getNoteById(noteId);
+    if (!note) return;
+    var hasContent = (note.title && note.title.trim()) || (note.content && note.content.trim());
+    if (!hasContent) { showToast('Escribe algo en la nota primero ✍️'); return; }
+    if (type === 'map' && note.conceptMap) { openMapViewer(note.conceptMap, 'note', noteId); return; }
+    if (type === 'quiz' && note.quiz) { openQuizViewer(note.quiz, 'note', noteId); return; }
+    openAIInputModal({ type: type, scope: 'note', noteId: noteId });
+  }
+  function startBoardFlow(type) {
+    if (!state.notes.length) { showToast('Todavía no tienes notas para eso. ¡Crea una primero! 📝'); return; }
+    if (type === 'map' && state.boardMap) { openMapViewer(state.boardMap, 'board', null); return; }
+    if (type === 'quiz' && state.boardQuiz) { openQuizViewer(state.boardQuiz, 'board', null); return; }
+    openAIInputModal({ type: type, scope: 'board', noteId: null });
+  }
+
+  function renderActionRow(type) {
+    var row = document.getElementById('aiActionRow');
+    if (type === 'expand') {
+      row.innerHTML = '<button type="button" class="btn btn--primary btn--small" data-flow-action="append">➕ Agregar a la nota</button>' +
+        '<button type="button" class="btn btn--ghost btn--small" data-flow-action="replace">🔁 Reemplazar nota</button>';
+    } else if (type === 'map') {
+      row.innerHTML = '<button type="button" class="btn btn--primary btn--small" data-flow-action="genmap">🗺️ Generar mapa</button>';
+    } else {
+      row.innerHTML = '<button type="button" class="btn btn--primary btn--small" data-flow-action="genquiz">🧠 Generar quiz</button>';
+    }
+  }
+
+  function openAIInputModal(config) {
+    currentFlow = config;
+    var scopeText = scopeTextFor(config.scope, config.noteId);
+    var title, introManual, introAuto, promptText, pastePlaceholder;
+    if (config.type === 'expand') {
+      title = '✨ Expandir con IA';
+      introManual = 'Notitas Mágicas todavía no puede llamar a la IA por su cuenta, pero te dejamos el mensaje listo para que se lo pegues a Claude y traigas la respuesta de vuelta. Son 3 pasitos:';
+      introAuto = 'Tu IA conectada va a expandir esta nota automáticamente.';
+      promptText = buildExpandPrompt(scopeText);
+      pastePlaceholder = 'Pega aquí lo que te devolvió la IA...';
+    } else if (config.type === 'map') {
+      title = '🗺️ Mapa conceptual con IA';
+      introManual = 'Le pedimos a la IA que organice tus ideas en un mapa. Copia el mensaje, pégalo en Claude, y trae la respuesta de vuelta:';
+      introAuto = 'Tu IA conectada va a armar el mapa automáticamente.';
+      promptText = buildMapPrompt(scopeText);
+      pastePlaceholder = 'Pega aquí el JSON que te devolvió la IA...';
+    } else {
+      title = '🧠 Quiz con IA';
+      introManual = 'La IA arma unas preguntas para repasar. Copia el mensaje, pégalo en Claude, y trae la respuesta de vuelta:';
+      introAuto = 'Tu IA conectada va a armar el quiz automáticamente.';
+      promptText = buildQuizPrompt(scopeText);
+      pastePlaceholder = 'Pega aquí el JSON que te devolvió la IA...';
+    }
+    document.getElementById('aiModalTitle').textContent = title;
+    document.getElementById('aiModalIntro').textContent = geminiApiKey ? introAuto : introManual;
+    document.getElementById('aiPromptText').value = promptText;
+    var pasteEl = document.getElementById('aiPasteText');
+    pasteEl.value = '';
+    pasteEl.disabled = false;
+    pasteEl.placeholder = pastePlaceholder;
+    document.getElementById('copyFeedback').textContent = '';
+    renderActionRow(config.type);
+    document.getElementById('aiModal').hidden = false;
+
+    var stepCopy = document.getElementById('aiStepCopy');
+    var stepOpen = document.getElementById('aiStepOpen');
+    var autoStatus = document.getElementById('aiAutoStatus');
+    var stepThreeLabel = document.getElementById('aiStepThreeLabel');
+
+    if (geminiApiKey) {
+      stepCopy.hidden = true;
+      stepOpen.hidden = true;
+      stepThreeLabel.textContent = 'Resultado';
+      autoStatus.hidden = false;
+      autoStatus.className = 'modal__auto-status is-loading';
+      autoStatus.textContent = '✨ Generando automáticamente...';
+      pasteEl.disabled = true;
+      document.getElementById('aiCloseBtn').focus();
+      var thisFlow = config;
+      callGeminiAPI(promptText).then(function (text) {
+        if (currentFlow !== thisFlow) return;
+        pasteEl.disabled = false;
+        pasteEl.value = text;
+        autoStatus.className = 'modal__auto-status is-done';
+        autoStatus.textContent = '✅ ¡Listo! Revisa abajo y confirma.';
+      }).catch(function (err) {
+        if (currentFlow !== thisFlow) return;
+        pasteEl.disabled = false;
+        stepCopy.hidden = false;
+        stepOpen.hidden = false;
+        stepThreeLabel.textContent = '3. Trae la respuesta de vuelta';
+        autoStatus.className = 'modal__auto-status is-error';
+        var friendly = {
+          invalid_key: '⚠️ Tu llave no funcionó. Revísala en 🔑 Conectar mi IA.',
+          rate_limited: '⚠️ Se acabó tu cuota gratis de hoy. Usa el copiar/pegar mientras tanto 👇',
+          network: '⚠️ No se pudo conectar con la IA. Usa el copiar/pegar mientras tanto 👇',
+          empty: '⚠️ La IA no devolvió nada. Usa el copiar/pegar mientras tanto 👇'
+        };
+        autoStatus.textContent = friendly[err.code] || '⚠️ Algo falló. Usa el copiar/pegar mientras tanto 👇';
+      });
+    } else {
+      stepCopy.hidden = false;
+      stepOpen.hidden = false;
+      stepThreeLabel.textContent = '3. Trae la respuesta de vuelta';
+      autoStatus.hidden = true;
+      document.getElementById('aiCopyBtn').focus();
+    }
+  }
+  function closeAIModal() {
+    document.getElementById('aiModal').hidden = true;
+  }
+
+  function applyExpandResult(mode, pasted) {
+    var note = getNoteById(currentFlow.noteId);
+    if (!note) return;
+    if (mode === 'append') { note.content = note.content ? (note.content + '\n\n' + pasted) : pasted; }
+    else { note.content = pasted; }
+    state.stats.aiUses += 1;
+    var newPacks = computeNewUnlocks();
+    saveState();
+    closeAIModal();
+    renderAll();
+    reactMascot(newPacks.length ? 'unlock' : 'magic');
+    showToast(newPacks.length ? ('✨ ¡Nota actualizada! Nuevos stickers: ' + newPacks.join(', ') + ' 🎉') : '✨ ¡Nota actualizada con ayuda de la IA!', { duration: 4200 });
+  }
+  function applyMapResult(pasted) {
+    var mapData;
+    try { mapData = parseMapJSON(pasted); }
+    catch (err) { showToast('No pude leer eso como mapa conceptual. Revisa que hayas pegado el JSON completo 💭'); return; }
+    if (currentFlow.scope === 'board') { state.boardMap = mapData; }
+    else { var note = getNoteById(currentFlow.noteId); if (note) note.conceptMap = mapData; }
+    state.stats.aiUses += 1;
+    var newPacks = computeNewUnlocks();
+    saveState();
+    closeAIModal();
+    renderStats();
+    renderTray();
+    openMapViewer(mapData, currentFlow.scope, currentFlow.noteId);
+    reactMascot(newPacks.length ? 'unlock' : 'magic');
+    if (newPacks.length) { showToast('🎉 ¡Nuevos stickers: ' + newPacks.join(', ') + '!', { duration: 4200 }); }
+  }
+  function applyQuizResult(pasted) {
+    var questions;
+    try { questions = parseQuizJSON(pasted); }
+    catch (err) { showToast('No pude leer eso como quiz. Revisa que hayas pegado el JSON completo 💭'); return; }
+    if (currentFlow.scope === 'board') { state.boardQuiz = questions; }
+    else { var note = getNoteById(currentFlow.noteId); if (note) note.quiz = questions; }
+    state.stats.aiUses += 1;
+    computeNewUnlocks();
+    saveState();
+    closeAIModal();
+    renderStats();
+    renderTray();
+    openQuizViewer(questions, currentFlow.scope, currentFlow.noteId);
+    reactMascot('magic');
+  }
+
+  /* ---------- Concept map viewer ---------- */
+  function renderConceptMapSVG(mapData) {
+    var W = 820, H = 760, cx = W / 2, cy = H / 2;
+    var branches = mapData.branches.slice(0, 6);
+    var n = branches.length;
+    var r1 = 170;
+    var lines = [];
+    var nodes = [];
+    var centralW = 200, centralH = 74;
+
+    nodes.push({
+      x: cx - centralW / 2, y: cy - centralH / 2, w: centralW, h: centralH,
+      html: '<div class="map-node map-node--central">' + escapeHTML(mapData.central) + '</div>'
+    });
+
+    branches.forEach(function (branch, i) {
+      var angle = (i / n) * Math.PI * 2 - Math.PI / 2;
+      var bx = cx + r1 * Math.cos(angle);
+      var by = cy + r1 * Math.sin(angle);
+      var colorClass = 'c' + (i % 6);
+      var bw = 150, bh = 62;
+      lines.push('<line x1="' + cx + '" y1="' + cy + '" x2="' + bx + '" y2="' + by + '" class="map-line ' + colorClass + '"></line>');
+      nodes.push({
+        x: bx - bw / 2, y: by - bh / 2, w: bw, h: bh,
+        html: '<div class="map-node map-node--branch ' + colorClass + '">' + escapeHTML(branch.label) + '</div>'
+      });
+
+      var children = branch.children.slice(0, 4);
+      var m = children.length;
+      var totalSpread = Math.min(1.1, 0.32 * Math.max(m - 1, 0));
+      var r2 = r1 + 130;
+      children.forEach(function (child, j) {
+        var childAngle = angle + (m > 1 ? (j - (m - 1) / 2) * (totalSpread / (m - 1)) : 0);
+        var chx = cx + r2 * Math.cos(childAngle);
+        var chy = cy + r2 * Math.sin(childAngle);
+        var cw = 128, ch = 54;
+        lines.push('<line x1="' + bx + '" y1="' + by + '" x2="' + chx + '" y2="' + chy + '" class="map-line map-line--child ' + colorClass + '"></line>');
+        nodes.push({
+          x: chx - cw / 2, y: chy - ch / 2, w: cw, h: ch,
+          html: '<div class="map-node map-node--child ' + colorClass + '">' + escapeHTML(child) + '</div>'
+        });
+      });
+    });
+
+    var nodesHTML = nodes.map(function (node) {
+      return '<foreignObject x="' + node.x + '" y="' + node.y + '" width="' + node.w + '" height="' + node.h + '">' + node.html + '</foreignObject>';
+    }).join('');
+
+    return '<svg viewBox="0 0 ' + W + ' ' + H + '" class="map-svg" xmlns="http://www.w3.org/2000/svg">' +
+      '<g>' + lines.join('') + '</g>' +
+      '<g>' + nodesHTML + '</g>' +
+      '</svg>';
+  }
+
+  function openMapViewer(mapData, scope, noteId) {
+    var modal = document.getElementById('mapModal');
+    modal.dataset.scope = scope;
+    modal.dataset.noteId = noteId || '';
+    document.getElementById('mapCanvasWrap').innerHTML = renderConceptMapSVG(mapData);
+    modal.hidden = false;
+  }
+  function closeMapModal() {
+    document.getElementById('mapModal').hidden = true;
+  }
+
+  /* ---------- Quiz viewer ---------- */
+  function openQuizViewer(questions, scope, noteId) {
+    quizState = { questions: questions, index: 0, score: 0, answered: false, scope: scope, noteId: noteId, counted: false };
+    document.getElementById('quizModal').hidden = false;
+    renderQuizStep();
+  }
+  function closeQuizModal() {
+    document.getElementById('quizModal').hidden = true;
+    quizState = null;
+  }
+  function renderQuizStep() {
+    if (!quizState) return;
+    var body = document.getElementById('quizBody');
+    var progress = document.getElementById('quizProgress');
+    if (quizState.index >= quizState.questions.length) {
+      progress.textContent = '';
+      renderQuizResult(body);
+      return;
+    }
+    progress.textContent = 'Pregunta ' + (quizState.index + 1) + ' de ' + quizState.questions.length;
+    var q = quizState.questions[quizState.index];
+    var optionsHTML = q.options.map(function (opt, i) {
+      return '<button type="button" class="quiz-option" data-option-index="' + i + '">' + escapeHTML(opt) + '</button>';
+    }).join('');
+    body.innerHTML =
+      '<p class="quiz-question">' + escapeHTML(q.question) + '</p>' +
+      '<div class="quiz-options" id="quizOptions">' + optionsHTML + '</div>' +
+      '<div id="quizExplanationWrap"></div>' +
+      '<div class="modal__row"><button type="button" id="quizNextBtn" class="btn btn--primary btn--small" hidden>Siguiente ➡️</button></div>';
+    quizState.answered = false;
+  }
+  function handleQuizAnswer(selectedIndex) {
+    quizState.answered = true;
+    var q = quizState.questions[quizState.index];
+    var correct = selectedIndex === q.answer;
+    if (correct) quizState.score += 1;
+    document.querySelectorAll('#quizOptions .quiz-option').forEach(function (btn, i) {
+      btn.disabled = true;
+      if (i === q.answer) btn.classList.add('is-correct');
+      else if (i === selectedIndex) btn.classList.add('is-wrong');
+    });
+    var explanationText = correct
+      ? ('✅ ' + (q.explanation || '¡Correcto!'))
+      : ('💡 ' + (q.explanation || ('La respuesta correcta era: ' + q.options[q.answer])));
+    document.getElementById('quizExplanationWrap').innerHTML = '<p class="quiz-explanation">' + escapeHTML(explanationText) + '</p>';
+    var nextBtn = document.getElementById('quizNextBtn');
+    nextBtn.hidden = false;
+    nextBtn.textContent = (quizState.index === quizState.questions.length - 1) ? 'Ver resultado 🎉' : 'Siguiente ➡️';
+  }
+  function renderQuizResult(body) {
+    var total = quizState.questions.length;
+    var score = quizState.score;
+    var pct = total ? Math.round((score / total) * 100) : 0;
+    var msg;
+    if (pct >= 90) msg = '🏆 ¡Increíble! Te la sabes súper bien.';
+    else if (pct >= 70) msg = '🌟 ¡Muy bien! Vas súper encaminada.';
+    else if (pct >= 40) msg = '🌱 Buen intento, repasemos un poquito más.';
+    else msg = '💌 No pasa nada, repasar es parte de aprender. ¿Otra vuelta?';
+    body.innerHTML =
+      '<div class="quiz-result">' +
+      '<span class="quiz-result__score">' + score + ' / ' + total + '</span>' +
+      '<p class="quiz-result__msg">' + msg + '</p>' +
+      '<div class="modal__row">' +
+      '<button type="button" id="quizRepeatBtn" class="btn btn--primary btn--small">🔁 Repetir quiz</button>' +
+      '<button type="button" id="quizNewBtn" class="btn btn--ghost btn--small">🆕 Nuevo quiz con IA</button>' +
+      '<button type="button" id="quizCloseResultBtn" class="btn btn--ghost btn--small">Cerrar</button>' +
+      '</div>' +
+      '</div>';
+    if (!quizState.counted) {
+      quizState.counted = true;
+      state.stats.quizzesCompleted = (state.stats.quizzesCompleted || 0) + 1;
+      var newPacks = computeNewUnlocks();
+      saveState();
+      renderStats();
+      renderTray();
+      reactMascot(newPacks.length ? 'unlock' : (pct >= 70 ? 'quizGood' : 'quizSoft'));
+      if (newPacks.length) { showToast('🎉 ¡Nuevos stickers: ' + newPacks.join(', ') + '!', { duration: 4500 }); }
+    }
+  }
+
+  /* ---------- Export / Import ---------- */
+  function getDownloads() {
+    if (!window.claude || typeof window.claude.use !== 'function') return Promise.resolve(null);
+    return window.claude.use('downloads').catch(function () { return null; });
+  }
+  function exportNotes() {
+    getDownloads().then(function (downloads) {
+      if (!downloads) { showToast('La exportación no está disponible en esta vista 😕'); return; }
+      var data = JSON.stringify(state, null, 2);
+      downloads.save({ filename: 'notitas-magicas-backup.json', data: data }).then(function () {
+        showToast('💾 ¡Copia de seguridad guardada!');
+      }).catch(function (err) {
+        if (!err || err.code !== 'declined') { showToast('No se pudo guardar el archivo 😕'); }
+      });
+    });
+  }
+  function importNotesFromFile(file) {
+    var reader = new FileReader();
+    reader.onload = function () {
+      try {
+        var parsed = JSON.parse(reader.result);
+        if (!parsed || !Array.isArray(parsed.notes)) throw new Error('bad shape');
+        var existingIds = state.notes.map(function (n) { return n.id; });
+        var incoming = parsed.notes.map(function (n) {
+          var id = n.id && existingIds.indexOf(n.id) === -1 ? n.id : uid('note');
+          existingIds.push(id);
+          return {
+            id: id,
+            title: typeof n.title === 'string' ? n.title : '',
+            content: typeof n.content === 'string' ? n.content : '',
+            color: NOTE_COLORS.indexOf(n.color) !== -1 ? n.color : NOTE_COLORS[0],
+            stickers: Array.isArray(n.stickers) ? n.stickers.filter(function (s) { return s && typeof s.emoji === 'string'; }).map(function (s) {
+              return { id: uid('sk'), emoji: s.emoji, x: Number(s.x) || 50, y: Number(s.y) || 50 };
+            }) : [],
+            conceptMap: n.conceptMap && typeof n.conceptMap.central === 'string' && Array.isArray(n.conceptMap.branches) ? n.conceptMap : null,
+            quiz: Array.isArray(n.quiz) ? n.quiz : null,
+            createdAt: n.createdAt || Date.now()
+          };
+        });
+        state.notes = state.notes.concat(incoming);
+        state.stats.notesCreated = Math.max(state.stats.notesCreated, state.notes.length);
+        if (parsed.stats && parsed.stats.aiUses) { state.stats.aiUses = Math.max(state.stats.aiUses, parsed.stats.aiUses); }
+        if (parsed.stats && parsed.stats.quizzesCompleted) { state.stats.quizzesCompleted = Math.max(state.stats.quizzesCompleted, parsed.stats.quizzesCompleted); }
+        computeNewUnlocks();
+        saveState();
+        renderAll();
+        showToast('📂 ¡Notas importadas!');
+      } catch (err) {
+        showToast('Ese archivo no parece una copia de seguridad válida 😕');
+      }
+    };
+    reader.readAsText(file);
+  }
+
+  /* ---------- Event wiring ---------- */
+  document.addEventListener('click', function (e) {
+    if (e.target.closest('.js-add-note')) { addNote(); }
+  });
+
+  document.getElementById('exportBtn').addEventListener('click', exportNotes);
+  document.getElementById('importInput').addEventListener('change', function (e) {
+    var file = e.target.files[0];
+    if (file) importNotesFromFile(file);
+    e.target.value = '';
+  });
+
+  document.getElementById('shareAppBtn').addEventListener('click', function () {
+    var shareUrl = location.href;
+    var shareText = '¡Encontré esta app de notas súper cute! Te ayuda a organizarte y hasta te expande las notas con IA 💗';
+    if (navigator.share) {
+      navigator.share({ title: 'Notitas Mágicas', text: shareText, url: shareUrl }).catch(function () {});
+      return;
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(shareUrl).then(function () {
+        showToast('💌 ¡Link copiado! Ya puedes mandarlo a quien quieras', { duration: 3200 });
+      }).catch(function () {
+        showToast('No se pudo copiar el link automáticamente', { duration: 3200 });
+      });
+    } else {
+      showToast('💌 Copia el link desde la barra de tu navegador para compartirlo', { duration: 3600 });
+    }
+  });
+
+  document.getElementById('aiKeyBtn').addEventListener('click', openAiKeyModal);
+  document.getElementById('aiKeyCloseBtn').addEventListener('click', closeAiKeyModal);
+  document.getElementById('aiKeyModal').addEventListener('click', function (e) {
+    if (e.target.id === 'aiKeyModal') closeAiKeyModal();
+  });
+  document.getElementById('aiKeySaveBtn').addEventListener('click', function () {
+    var val = document.getElementById('aiKeyInput').value.trim();
+    var status = document.getElementById('aiKeyStatus');
+    if (!val) { status.textContent = 'Pega tu llave antes de guardar 🙏'; return; }
+    saveGeminiKey(val);
+    renderAiKeyBtn();
+    status.textContent = '✅ ¡Guardada! Ya puedes usar Expandir/Mapa/Quiz sin copiar y pegar.';
+  });
+  document.getElementById('aiKeyRemoveBtn').addEventListener('click', function () {
+    clearGeminiKey();
+    document.getElementById('aiKeyInput').value = '';
+    renderAiKeyBtn();
+    document.getElementById('aiKeyStatus').textContent = 'Llave eliminada. Vuelves al modo copiar y pegar.';
+  });
+
+  var tray = document.getElementById('stickerPacks');
+  tray.addEventListener('click', function (e) {
+    var chip = e.target.closest('.sticker-chip:not(.sticker-chip--locked)');
+    if (!chip) return;
+    var emoji = chip.dataset.emoji;
+    if (armedSticker === emoji) { disarmSticker(); return; }
+    document.querySelectorAll('.sticker-chip.is-armed').forEach(function (c) { c.classList.remove('is-armed'); });
+    armedSticker = emoji;
+    chip.classList.add('is-armed');
+    document.getElementById('armHint').hidden = false;
+  });
+
+  var board = document.getElementById('board');
+  var notebookEl = document.getElementById('notebook');
+
+  function onNotesInput(e) {
+    if (e.target.matches('[data-role="content"]')) autoGrow(e.target);
+    if (e.target.matches('[data-role="title"], [data-role="content"]')) {
+      var noteEl = e.target.closest('.note');
+      var note = state.notes.filter(function (n) { return n.id === noteEl.dataset.id; })[0];
+      if (!note) return;
+      if (e.target.dataset.role === 'title') note.title = e.target.value; else note.content = e.target.value;
+      saveState();
+    }
+  }
+  board.addEventListener('input', onNotesInput);
+  notebookEl.addEventListener('input', onNotesInput);
+
+  function onNotesClick(e) {
+    if (!e.target.closest('.color-popover') && !e.target.closest('[data-action="color"]')) {
+      document.querySelectorAll('.color-popover').forEach(function (p) { p.hidden = true; });
+    }
+    if (!e.target.closest('.ai-popover') && !e.target.closest('[data-action="aimenu"]')) {
+      document.querySelectorAll('.ai-popover').forEach(function (p) { p.hidden = true; });
+    }
+
+    var aiItem = e.target.closest('.ai-popover__item');
+    if (aiItem) {
+      var aiNoteEl = aiItem.closest('.note');
+      document.querySelectorAll('.ai-popover').forEach(function (p) { p.hidden = true; });
+      startNoteFlow(aiItem.dataset.aiAction, aiNoteEl.dataset.id);
+      return;
+    }
+
+    var stickerEl = e.target.closest('.placed-sticker');
+    if (stickerEl) {
+      e.stopPropagation();
+      var stickerNoteEl = stickerEl.closest('.note');
+      removeSticker(stickerNoteEl.dataset.id, stickerEl.dataset.stickerId);
+      return;
+    }
+
+    var colorDot = e.target.closest('.color-dot');
+    if (colorDot) {
+      var dotNoteEl = colorDot.closest('.note');
+      setNoteColor(dotNoteEl.dataset.id, colorDot.dataset.color);
+      return;
+    }
+
+    var toolBtn = e.target.closest('.chip-btn');
+    if (toolBtn) {
+      var toolNoteEl = toolBtn.closest('.note');
+      var action = toolBtn.dataset.action;
+      if (action === 'color') {
+        var pop = toolNoteEl.querySelector('[data-role="colorpop"]');
+        var wasHidden = pop.hidden;
+        document.querySelectorAll('.color-popover').forEach(function (p) { p.hidden = true; });
+        document.querySelectorAll('.ai-popover').forEach(function (p) { p.hidden = true; });
+        pop.hidden = !wasHidden;
+      } else if (action === 'aimenu') {
+        var aiPop = toolNoteEl.querySelector('[data-role="aipop"]');
+        var aiWasHidden = aiPop.hidden;
+        document.querySelectorAll('.ai-popover').forEach(function (p) { p.hidden = true; });
+        document.querySelectorAll('.color-popover').forEach(function (p) { p.hidden = true; });
+        aiPop.hidden = !aiWasHidden;
+      } else if (action === 'delete') {
+        deleteNoteWithUndo(toolNoteEl.dataset.id);
+      } else if (action === 'decorate') {
+        document.querySelectorAll('.color-popover').forEach(function (p) { p.hidden = true; });
+        document.querySelectorAll('.ai-popover').forEach(function (p) { p.hidden = true; });
+        decorateNote(toolNoteEl.dataset.id);
+      } else if (action === 'download') {
+        document.querySelectorAll('.color-popover').forEach(function (p) { p.hidden = true; });
+        document.querySelectorAll('.ai-popover').forEach(function (p) { p.hidden = true; });
+        exportNoteAsImage(toolNoteEl.dataset.id);
+      }
+      return;
+    }
+
+    var editableHit = e.target.closest('[data-role="title"], [data-role="content"], .note__toolbar, .color-popover, .ai-popover');
+    if (editableHit) return;
+
+    var surfaceHit = e.target.closest('.note__surface');
+    if (surfaceHit && armedSticker) { placeStickerAt(surfaceHit, e.clientX, e.clientY); }
+  }
+  board.addEventListener('click', onNotesClick);
+  notebookEl.addEventListener('click', onNotesClick);
+
+  document.querySelectorAll('.view-toggle__btn').forEach(function (btn) {
+    btn.addEventListener('click', function () { setView(btn.dataset.view); });
+  });
+
+  var mascotSvgEl = document.getElementById('mascotSvg');
+  mascotSvgEl.addEventListener('click', function () { reactMascot('idle'); });
+  mascotSvgEl.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); reactMascot('idle'); }
+  });
+  mascotSvgEl.addEventListener('animationend', function (e) {
+    if (e.animationName === 'mascotBounce') { mascotSvgEl.classList.remove('is-bouncing'); }
+  });
+
+  document.getElementById('aiCloseBtn').addEventListener('click', closeAIModal);
+  document.getElementById('aiModal').addEventListener('click', function (e) {
+    if (e.target.id === 'aiModal') closeAIModal();
+  });
+  document.getElementById('aiCopyBtn').addEventListener('click', function () {
+    var text = document.getElementById('aiPromptText').value;
+    var feedback = document.getElementById('copyFeedback');
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () {
+        feedback.textContent = '¡Copiado! 📋';
+      }).catch(function () {
+        var ta = document.getElementById('aiPromptText');
+        ta.focus(); ta.select();
+        feedback.textContent = 'Selecciona y copia con Ctrl/Cmd+C';
+      });
+    } else {
+      var ta2 = document.getElementById('aiPromptText');
+      ta2.focus(); ta2.select();
+      feedback.textContent = 'Selecciona y copia con Ctrl/Cmd+C';
+    }
+  });
+  document.getElementById('aiActionRow').addEventListener('click', function (e) {
+    var btn = e.target.closest('[data-flow-action]');
+    if (!btn) return;
+    var pasted = document.getElementById('aiPasteText').value.trim();
+    if (!pasted) { showToast('Pega primero la respuesta de la IA 💬'); return; }
+    var action = btn.dataset.flowAction;
+    if (action === 'append' || action === 'replace') { applyExpandResult(action, pasted); }
+    else if (action === 'genmap') { applyMapResult(pasted); }
+    else if (action === 'genquiz') { applyQuizResult(pasted); }
+  });
+
+  document.getElementById('templatesBtn').addEventListener('click', openTemplatesModal);
+  document.getElementById('templatesCloseBtn').addEventListener('click', closeTemplatesModal);
+  document.getElementById('templatesModal').addEventListener('click', function (e) {
+    if (e.target.id === 'templatesModal') { closeTemplatesModal(); return; }
+    var card = e.target.closest('.template-card');
+    if (card) { createNoteFromTemplate(card.dataset.templateId); }
+  });
+
+  document.getElementById('boardMapBtn').addEventListener('click', function () { startBoardFlow('map'); });
+  document.getElementById('boardQuizBtn').addEventListener('click', function () { startBoardFlow('quiz'); });
+
+  document.getElementById('mapCloseBtn').addEventListener('click', closeMapModal);
+  document.getElementById('mapModal').addEventListener('click', function (e) {
+    if (e.target.id === 'mapModal') closeMapModal();
+  });
+  document.getElementById('mapRegenBtn').addEventListener('click', function () {
+    var modal = document.getElementById('mapModal');
+    var scope = modal.dataset.scope;
+    var noteId = modal.dataset.noteId || null;
+    closeMapModal();
+    openAIInputModal({ type: 'map', scope: scope, noteId: noteId });
+  });
+
+  document.getElementById('quizCloseBtn').addEventListener('click', closeQuizModal);
+  document.getElementById('quizModal').addEventListener('click', function (e) {
+    if (e.target.id === 'quizModal') { closeQuizModal(); return; }
+    if (!quizState) return;
+    var optBtn = e.target.closest('.quiz-option');
+    if (optBtn && !quizState.answered) { handleQuizAnswer(parseInt(optBtn.dataset.optionIndex, 10)); return; }
+    if (e.target.id === 'quizNextBtn') { quizState.index += 1; renderQuizStep(); return; }
+    if (e.target.closest('#quizRepeatBtn')) { quizState.index = 0; quizState.score = 0; quizState.counted = false; renderQuizStep(); return; }
+    if (e.target.closest('#quizCloseResultBtn')) { closeQuizModal(); return; }
+    if (e.target.closest('#quizNewBtn')) {
+      var qScope = quizState.scope, qNoteId = quizState.noteId;
+      closeQuizModal();
+      openAIInputModal({ type: 'quiz', scope: qScope, noteId: qNoteId });
+    }
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') {
+      if (!document.getElementById('aiModal').hidden) { closeAIModal(); return; }
+      if (!document.getElementById('mapModal').hidden) { closeMapModal(); return; }
+      if (!document.getElementById('quizModal').hidden) { closeQuizModal(); return; }
+      if (!document.getElementById('templatesModal').hidden) { closeTemplatesModal(); return; }
+      if (!document.getElementById('aiKeyModal').hidden) { closeAiKeyModal(); return; }
+      if (armedSticker) { disarmSticker(); }
+    }
+  });
+
+  /* ---------- Init ---------- */
+  loadState();
+  loadGeminiKey();
+  currentView = state.view;
+  renderAll();
+  renderAiKeyBtn();
+})();
+</script>
